@@ -3,8 +3,17 @@
 [简体中文](README.md) · [Downloads](https://github.com/sumce/openwrt-live-installer/releases)
 
 An independent, unofficial x86-64 OpenWrt installer based on an Alpine Linux
-RAM live environment. It boots on legacy BIOS or 64-bit UEFI and provides both a
-Chinese GUI and an English console interface.
+RAM live environment. Both editions boot on legacy BIOS and 64-bit UEFI.
+
+| Edition | ISO asset | Interface |
+| --- | --- | --- |
+| GUI | `OpenWrt-Live-Installer-GUI-x86_64.iso` | Chinese GUI and English terminal |
+| CLI | `OpenWrt-Live-Installer-CLI-x86_64.iso` | English terminal only; no X.Org, Tk or graphical font stack |
+
+Both use the shared installer backend and retain the full Linux kernel module
+set and remaining firmware. Unused Intel Wi-Fi firmware is excluded from both
+initramfs images (Wi-Fi setup is not implemented). The GUI includes Noto Sans CJK
+but omits the unused Noto Serif CJK collections.
 
 ![Installer GUI on UEFI](docs/screenshots/installer-gui.png)
 
@@ -21,7 +30,7 @@ Chinese GUI and an English console interface.
 ## Usage
 Download the ISO and SHA256SUMS from Releases, verify the hash, write it to a
 spare USB drive in raw/DD image mode, or attach it as a virtual CD-ROM in ESXi.
-Boot with Secure Boot disabled; 4 GiB RAM recommended. Select GUI or terminal,
+Boot with Secure Boot disabled; 4 GiB RAM recommended. Choose terminal or GUI as available in your edition,
 configure Ethernet, prepare an image, explicitly select the target disk, and
 confirm the destructive operation. Remove installation media and reboot when
 verification finishes. Start OpenWrt in an isolated network to avoid unintended
@@ -35,12 +44,11 @@ or nondestructive user-data recovery.
 ## Build and testing
 On x86-64 Linux, with Python 3, curl, tar and chroot:
 ```sh
-sudo bash build.sh
+sudo bash build.sh gui
+sudo bash build.sh cli
 python3 -m unittest discover -s tests -v
 ```
-The CI validates tests, builds the hybrid ISO and checks that it reaches the
-Live guest shell in both QEMU BIOS and UEFI modes before releasing a new version
-as a prerelease. The version number comes from VERSION; existing releases are
+The CI builds both editions in parallel and verifies BIOS/UEFI boot, edition identity, graphical dependency presence or absence and the terminal installer menu before publishing them together as a prerelease. The version number comes from VERSION; existing releases are
 not overwritten. Package versions may change within the pinned Alpine branch;
 the actual build inventories are published with the image.
 

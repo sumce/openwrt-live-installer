@@ -11,14 +11,21 @@
 
 ## 下载
 
-在 [Releases](https://github.com/sumce/openwrt-live-installer/releases) 下载 ISO、SHA256SUMS 以及软件包来源清单。自动构建在 CI 完成 BIOS/UEFI 启动验证后发布预发行版本。
+在 [Releases](https://github.com/sumce/openwrt-live-installer/releases) 选择预发行版的 ISO，并下载 SHA256SUMS 与对应的软件包来源清单。
+
+| 版本 | 镜像文件 | 适用场景 |
+| --- | --- | --- |
+| GUI 完整版 | `OpenWrt-Live-Installer-GUI-x86_64.iso` | 中文图形安装器 + 英文终端；物理机操作更直观 |
+| CLI 精简版 | `OpenWrt-Live-Installer-CLI-x86_64.iso` | 无图形桌面、Tk、Mesa/LLVM、图形字体；软路由与 ESXi 推荐 |
+
+两个版本共享发行版/快照查询、联网配置、离线镜像、安全选盘和读回校验。都支持 BIOS、UEFI 和有线网络；完整 Linux 模块与剩余硬件固件保留。考虑到两版均不提供 Wi-Fi 配网功能，Intel Wi-Fi 固件目录从 initramfs 中排除；GUI 版保留 Noto Sans CJK、排除未使用的 Noto Serif CJK 字体。
 
 ## 如何使用
 
 1. 从可信来源获取 ISO，先将其 SHA-256 与同目录 `SHA256SUMS` 核对。
 2. 物理机：用支持原始镜像方式的工具（例如 Rufus DD 模式）写入空白 U 盘。写 U 盘本身会覆盖 U 盘原有内容。ESXi：创建虚拟机并将 ISO 挂载至虚拟光驱，再启动。
 3. 启动支持传统 BIOS 或 64 位 UEFI。由于使用未签名的 GRUB，需要关闭 Secure Boot。推荐 4 GiB RAM；系统在内存运行，内存不足时可能启动失败。图形安装器建议 800×600 或以上屏幕分辨率。
-4. 从启动菜单选择 GUI、终端或交互选择入口。GUI 中文，终端为英文（Linux 文本控制台通常不具备中文字体）。
+4. GUI 版从启动菜单选择 GUI 或终端；CLI 版直接进入英文终端安装器，不提供图形模式。
 5. 选择网卡并配置 DHCP 或手动 IPv4/CIDR、网关与 DNS（DHCP 由服务器提供）。
 6. 选择官方发行版或 snapshot，再选择 Ext4/SquashFS、BIOS/UEFI 对应的 x86/64 combined 镜像。快照版可能没有预装 LuCI。当前只支持有线网卡，不能配置 Wi-Fi、PPPoE 或 VLAN。
 7. 镜像下载完成、校验压缩文件 SHA-256、解压并通过分区检查后，选择目标磁盘。**写入会清除目标磁盘上的所有数据。不要选含重要数据的磁盘。**
@@ -37,10 +44,11 @@
 在 x86-64 Linux 上，使用 Python 3、curl、tar、sha256sum、chroot。Debian/Ubuntu 推荐在专用构建机以 root 权限运行：
 
 ```bash
-sudo ./build.sh
+sudo bash build.sh gui  # 完整版，输出 build/gui/
+sudo bash build.sh cli  # 精简版，输出 build/cli/
 ```
 
-构建将下载并检查指定 Alpine minirootfs 哈希，通过 Alpine APK 软件包签名验证安装组件，组合 Linux LTS 内核、RAM Live 用户空间与 GRUB 混合 ISO。软件包版本随 v3.25 仓库更新；ISO 内含安装器源代码和 APK 软件包版本清单。原生系统构建使用正常 TLS 校验。无需创建 loop 设备或挂载宿主磁盘。构建产物位于 build/；运行测试：
+构建将下载并检查指定 Alpine minirootfs 哈希，通过 Alpine APK 软件包签名验证安装组件，组合 Linux LTS 内核、RAM Live 用户空间与 GRUB 混合 ISO。软件包版本随 v3.25 仓库更新；ISO 内含安装器源代码和 APK 软件包版本清单。原生系统构建使用正常 TLS 校验。无需创建 loop 设备或挂载宿主磁盘。构建产物按版本分别位于 build/gui/ 与 build/cli/；运行测试：
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -60,6 +68,6 @@ python3 -m unittest discover -s tests -v
 
 本项目原创安装器代码采用 [MIT](LICENSE) 许可证；ISO 内的第三方软件遵循其各自许可证，详见 [THIRD_PARTY.md](THIRD_PARTY.md)。CI 输出的 APK 软件包版本及来源修订信息随构建发布。
 
-CI 针对 pull request 运行单元测试，main 分支变更运行 ISO 构建和 QEMU BIOS/UEFI 启动检查。当 VERSION 对应的版本尚未发布时，成功的 main 构建会发布新的预发行版，不覆盖已发布资产。
+CI 针对 pull request 运行单元测试，main 分支变更以矩阵并行构建 GUI 和 CLI ISO。两个版本均须通过 QEMU BIOS/UEFI 启动、版本身份、图形依赖及终端菜单自检，才会一起发布。当 VERSION 对应的版本尚未发布时，成功的 main 构建会发布新的预发行版，不覆盖已发布资产。
 
 [初始 QEMU 验证记录](TESTS.md)；尚无真实物理机或 ESXi 硬件认证。

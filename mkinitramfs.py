@@ -9,7 +9,17 @@ import stat
 import sys
 
 root, output=Path(sys.argv[1]), Path(sys.argv[2])
+profile=sys.argv[3] if len(sys.argv)>3 else "gui"
+if profile not in ("gui","cli"):
+    raise SystemExit("Unknown installer edition")
 exclude={"boot","tmp","run","dev","proc","sys","var/cache/apk","usr/lib/grub","usr/share/man","usr/share/doc"}
+# No Wi-Fi configuration is implemented by either edition. Preserve all kernel
+# modules and remaining firmware, including wired Intel/Realtek firmware.
+exclude.add("lib/firmware/intel/iwlwifi")
+# The GUI uses Noto Sans CJK, not the two large Noto Serif CJK collections.
+if profile=="gui":
+    exclude.update({"usr/share/fonts/noto/NotoSerifCJK-Regular.ttc",
+                    "usr/share/fonts/noto/NotoSerifCJK-Bold.ttc"})
 # Directory scaffolding is preserved; temporary content is not.
 empty_dirs={"boot","tmp","run","dev","proc","sys","var/cache/apk"}
 inode=1

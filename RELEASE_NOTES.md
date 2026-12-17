@@ -1,18 +1,20 @@
-## OpenWrt Live Installer v0.1.0 (Preview)
+## OpenWrt Live Installer v0.2.0 (Preview)
 
-Initial unofficial x86-64 live installation ISO.
+Two independently constructed x86-64 hybrid ISO editions are now available.
 
-- BIOS and UEFI hybrid boot; Chinese graphical installer and English console.
-- Wired DHCP and static IPv4 configuration.
-- OpenWrt official release and snapshot selection; Ext4 and SquashFS images.
-- Offline whole-disk IMG/IMG.GZ installation and overwrite recovery.
-- SHA-256 source validation, explicit disk confirmation, protected disk exclusion,
-  and post-write readback validation.
+- **GUI:** Chinese graphical installer and English terminal; retains X.Org and Tk.
+- **CLI:** terminal installer only, with no graphical desktop stack, Tk, Mesa/LLVM or graphical fonts.
+- Both exclude unused Intel Wi-Fi firmware (Wi-Fi setup is not implemented);
+  the GUI also omits unused Noto Serif CJK font collections.
+- Both retain the shared installation logic, boot modes, kernel module set,
+  remaining hardware firmware, DHCP/static IPv4, release/snapshot retrieval,
+  Ext4 and SquashFS options, local IMG/IMG.GZ recovery, protected disk selection,
+  SHA-256 verification and readback verification.
+- CI builds both editions separately, verifies BIOS and UEFI boot, the edition,
+  graphical dependencies, and the terminal menu in the running guest. Both
+  ISO checksums and their package inventories are published together.
 
-**Before using:** verify SHA256SUMS, back up the target disk, disable Secure Boot,
-and allocate approximately 4 GiB RAM. Physical systems and ESXi have not been
-certified yet, so treat this as a preview release. The installer does not preserve
-existing files, install to USB disks, or automatically extend OpenWrt partitions.
-
-Package inventories reflect this exact CI build. See THIRD_PARTY.md and TESTS.md
-in the source tree for component information and the initial verification record.
+**Important:** Back up the target disk. Installation overwrites the selected
+whole disk. Secure Boot must be disabled. Physical machines and ESXi have not
+been certified; this remains a preview. No Wi-Fi setup or automatic filesystem
+expansion is provided.

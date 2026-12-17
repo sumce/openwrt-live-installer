@@ -48,7 +48,7 @@ def remote(url):
     if not valid_url(url):
         raise ValueError("Only official HTTPS OpenWrt download servers are allowed")
     return urllib.request.build_opener(OfficialRedirect()).open(
-        urllib.request.Request(url, headers={"User-Agent": "OpenWrt-Live-Installer/0.1"}), timeout=30)
+        urllib.request.Request(url, headers={"User-Agent": "OpenWrt-Live-Installer/0.2"}), timeout=30)
 
 def read_web(url, limit=4*1024*1024):
     with remote(url) as response:
@@ -110,6 +110,16 @@ def images(version):
 
 def boot_mode():
     return "UEFI" if Path("/sys/firmware/efi").exists() else "BIOS"
+
+def edition():
+    """Read the build-time edition marker; previous images default to GUI."""
+    try:
+        value=Path("/opt/openwrt-installer/profile").read_text().strip()
+    except FileNotFoundError:
+        return "gui"
+    if value not in ("gui","cli"):
+        raise RuntimeError("Invalid installer edition")
+    return value
 
 def fmt_image(item):
     return f"{item['filesystem']} / {item['boot']} / {item['name']}"
@@ -350,7 +360,7 @@ def choose(items,prompt,formatter=str):
 
 def cli():
     while True:
-        print(f"\n{TITLE} / {boot_mode()}\n1. Configure network\n2. Install official OpenWrt\n3. Install/restore local disk image\n4. List disks and protection status\n5. Shell\n6. Launch GUI / exit\n7. Reboot\n8. Mount local image partition read-only")
+        print(f"\n{TITLE} / {edition().upper()} / {boot_mode()}\n1. Configure network\n2. Install official OpenWrt\n3. Install/restore local disk image\n4. List disks and protection status\n5. Shell\n6. Return to menu\n7. Reboot\n8. Mount local image partition read-only")
         try:
             action=input("Choose: ").strip()
             if action=="1":
@@ -624,6 +634,9 @@ def gui():
     root.mainloop()
 
 if __name__=="__main__":
-    if sys.argv[1:]==["gui"]: gui()
+    if sys.argv[1:]==["gui"]:
+        if edition()!="gui":
+            raise SystemExit("Graphical installer is not included in the CLI edition")
+        gui()
     elif sys.argv[1:]==["versions"]: print("\n".join(versions()))
     else: cli()

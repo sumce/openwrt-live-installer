@@ -23,18 +23,30 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Test installer
+      - name: Test installer and editions
         run: |
           python3 -m unittest discover -s tests -v
-          python3 -m py_compile src/installer.py mkinitramfs.py scripts/*.py
+          python3 -m py_compile src/*.py mkinitramfs.py scripts/*.py
           bash -n build.sh
           for f in src/init src/menu.sh src/udhcpc.sh; do sh -n "$f"; done
 
   build:
+    name: Build ISO (${{ matrix.edition }})
     if: github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: gui
+            edition: GUI
+          - profile: cli
+            edition: CLI
+    env:
+      PROFILE: ${{ matrix.profile }}
+      EDITION: ${{ matrix.edition }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -44,33 +56,36 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf xorriso
       - name: Build hybrid ISO
-        run: sudo bash build.sh
+        run: sudo bash build.sh "$PROFILE"
       - name: Verify artifact and boot records
         run: |
-          cd build
+          set -euo pipefail
+          cd "build/$PROFILE"
+          iso="OpenWrt-Live-Installer-$EDITION-x86_64.iso"
           sha256sum -c SHA256SUMS
-          xorriso -indev OpenWrt-Live-Installer-x86_64.iso -report_el_torito plain 2>&1 | tee "$RUNNER_TEMP/el-torito.txt"
+          xorriso -indev "$iso" -report_el_torito plain 2>&1 | tee "$RUNNER_TEMP/el-torito.txt"
           grep -Eq 'El Torito boot img.*BIOS' "$RUNNER_TEMP/el-torito.txt"
           grep -Eq 'El Torito boot img.*UEFI' "$RUNNER_TEMP/el-torito.txt"
+          ls -lh "$iso"
       - name: Boot actual ISO under BIOS and UEFI
         run: |
-          python3 scripts/smoke_iso.py build/OpenWrt-Live-Installer-x86_64.iso --log-dir "${{ runner.temp }}/smoke"
+          python3 scripts/smoke_iso.py "build/$PROFILE/OpenWrt-Live-Installer-$EDITION-x86_64.iso" --profile "$PROFILE" --log-dir "$RUNNER_TEMP/smoke"
       - name: Upload boot logs
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: boot-smoke-logs
+          name: boot-smoke-logs-${{ matrix.profile }}
           path: ${{ runner.temp }}/smoke/
           if-no-files-found: ignore
       - name: Upload ISO and checksums
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: openwrt-live-installer
+          name: openwrt-live-installer-${{ matrix.profile }}
           path: |
-            build/OpenWrt-Live-Installer-x86_64.iso
-            build/SHA256SUMS
-            build/package-manifest.txt
-            build/package-sources.tsv
+            build/${{ matrix.profile }}/OpenWrt-Live-Installer-${{ matrix.edition }}-x86_64.iso
+            build/${{ matrix.profile }}/SHA256SUMS
+            build/${{ matrix.profile }}/package-manifest-${{ matrix.edition }}.txt
+            build/${{ matrix.profile }}/package-sources-${{ matrix.edition }}.tsv
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -82,15 +97,28 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
-    # The version file is the release authority. Existing releases are immutable.
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: openwrt-live-installer
-          path: dist
+          name: openwrt-live-installer-gui
+          path: dist/gui
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: openwrt-live-installer-cli
+          path: dist/cli
+      - name: Verify and collect both editions
+        run: |
+          set -euo pipefail
+          mkdir -p dist/release
+          for profile in gui cli; do
+            (cd "dist/$profile" && sha256sum -c SHA256SUMS)
+            cp "dist/$profile/"*.iso "dist/$profile/"package-* dist/release/
+          done
+          cat dist/gui/SHA256SUMS dist/cli/SHA256SUMS > dist/release/SHA256SUMS
+          (cd dist/release && sha256sum -c SHA256SUMS && ls -lh *.iso)
       - name: Publish missing version as a prerelease
         env:
           GH_TOKEN: ${{ github.token }}
@@ -106,9 +134,9 @@ jobs:
             echo "$tag already exists; assets will not be overwritten."
             exit 0
           fi
-          (cd dist && sha256sum -c SHA256SUMS)
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "OpenWrt Live Installer $tag" \
             --prerelease --notes-file RELEASE_NOTES.md \
-            dist/OpenWrt-Live-Installer-x86_64.iso dist/SHA256SUMS \
-            dist/package-manifest.txt dist/package-sources.tsv
+            dist/release/OpenWrt-Live-Installer-GUI-x86_64.iso \
+            dist/release/OpenWrt-Live-Installer-CLI-x86_64.iso \
+            dist/release/SHA256SUMS dist/release/package-*

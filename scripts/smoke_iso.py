@@ -17,7 +17,7 @@ def ovmf(root):
             return code,variables
     raise RuntimeError(f"Unsuitable OVMF firmware directory: {root}")
 
-def boot(iso, mode, qemu, firmware_dir, timeout, log):
+def boot(iso, mode, profile, qemu, firmware_dir, timeout, log):
     with tempfile.TemporaryDirectory() as temp:
         args=[qemu, "-machine","q35,accel=tcg","-smp","2","-m","3072",
               "-boot","d","-cdrom",str(iso.resolve()),"-nic","none","-display","none",
@@ -32,7 +32,7 @@ def boot(iso, mode, qemu, firmware_dir, timeout, log):
         out=b""
         activated=False
         command_sent=False
-        marker=f"OWRT_LIVE_SMOKE_OK_{mode}".encode()
+        marker=f"OWRT_LIVE_SMOKE_OK_{mode}_{profile.upper()}".encode()
         deadline=time.monotonic()+timeout
         try:
             while time.monotonic()<deadline:
@@ -46,11 +46,14 @@ def boot(iso, mode, qemu, firmware_dir, timeout, log):
                 if not activated and b"Please press Enter to activate this console." in out:
                     process.stdin.write(b"\n"); process.stdin.flush(); activated=True
                 if activated and not command_sent and b"openwrt-live-installer:/#" in out:
-                    # Split the marker across printf arguments so echoed input cannot satisfy the assertion.
-                    process.stdin.write(b"python3 -c 'import sys;sys.path.insert(0,\"/opt/openwrt-installer\");import installer as i;print(\"OWRT_LIVE_SMOKE_{}_\".format(\"OK\")+i.boot_mode())'\n")
+                    # The self-test checks the edition, graphical dependencies, and terminal menu.
+                    process.stdin.write(b"python3 /opt/openwrt-installer/selftest.py\n")
                     process.stdin.flush(); command_sent=True
+                errors=[line for line in out.splitlines() if line.strip().startswith(b"OWRT_LIVE_SMOKE_ERROR:")]
+                if errors:
+                    raise RuntimeError(errors[-1].decode(errors="replace"))
                 if any(line.strip()==marker for line in out.splitlines()):
-                    print(f"{mode}: installer backend booted and detected matching firmware mode")
+                    print(f"{profile.upper()} {mode}: installer backend booted, matched edition and dependencies",flush=True)
                     return
             raise TimeoutError(f"{mode}: installer did not reach a verified guest shell")
         finally:
@@ -66,8 +69,9 @@ if __name__=="__main__":
     cli.add_argument("--firmware-dir",type=Path,default=Path("/usr/share/OVMF"))
     cli.add_argument("--timeout",type=int,default=360)
     cli.add_argument("--mode",choices=["BIOS","UEFI","both"],default="both")
+    cli.add_argument("--profile",choices=["gui","cli"],required=True)
     cli.add_argument("--log-dir",type=Path,default=Path("build/smoke"))
     args=cli.parse_args()
     args.log_dir.mkdir(parents=True,exist_ok=True)
     for mode in (("BIOS","UEFI") if args.mode=="both" else (args.mode,)):
-        boot(args.iso,mode,args.qemu,args.firmware_dir,args.timeout,args.log_dir/f"{mode.lower()}.log")
+        boot(args.iso,mode,args.profile,args.qemu,args.firmware_dir,args.timeout,args.log_dir/f"{mode.lower()}.log")
