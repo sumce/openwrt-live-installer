@@ -49,9 +49,9 @@ jobs:
         run: |
           cd build
           sha256sum -c SHA256SUMS
-          xorriso -indev OpenWrt-Live-Installer-x86_64.iso -report_el_torito plain 2>&1 | tee el-torito.txt
-          grep -Eq 'El Torito boot img.*BIOS' el-torito.txt
-          grep -Eq 'El Torito boot img.*UEFI' el-torito.txt
+          xorriso -indev OpenWrt-Live-Installer-x86_64.iso -report_el_torito plain 2>&1 | tee "$RUNNER_TEMP/el-torito.txt"
+          grep -Eq 'El Torito boot img.*BIOS' "$RUNNER_TEMP/el-torito.txt"
+          grep -Eq 'El Torito boot img.*UEFI' "$RUNNER_TEMP/el-torito.txt"
       - name: Boot actual ISO under BIOS and UEFI
         run: |
           python3 scripts/smoke_iso.py build/OpenWrt-Live-Installer-x86_64.iso --log-dir "${{ runner.temp }}/smoke"
