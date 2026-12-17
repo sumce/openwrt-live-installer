@@ -1,0 +1,45 @@
+# OpenWrt Live Installer v0.1.0
+
+面向 x86-64 PC、软路由及 VMware ESXi 等虚拟机的独立 OpenWrt 安装器。基于 Alpine Linux Live RAM 系统，不修改 OpenWrt 固件。镜像中不包含预装 OpenWrt；联网下载官方固件，或读取本地已有镜像。
+
+## 如何使用
+
+1. 从可信来源获取 ISO，先将其 SHA-256 与同目录 `SHA256SUMS` 核对。
+2. 物理机：用支持原始镜像方式的工具（例如 Rufus DD 模式）写入空白 U 盘。写 U 盘本身会覆盖 U 盘原有内容。ESXi：创建虚拟机并将 ISO 挂载至虚拟光驱，再启动。
+3. 启动支持传统 BIOS 或 64 位 UEFI。由于使用未签名的 GRUB，需要关闭 Secure Boot。推荐 4 GiB RAM；系统在内存运行，内存不足时可能启动失败。图形安装器建议 800×600 或以上屏幕分辨率。
+4. 从启动菜单选择 GUI、终端或交互选择入口。GUI 中文，终端为英文（Linux 文本控制台通常不具备中文字体）。
+5. 选择网卡并配置 DHCP 或手动 IPv4/CIDR、网关与 DNS（DHCP 由服务器提供）。
+6. 选择官方发行版或 snapshot，再选择 Ext4/SquashFS、BIOS/UEFI 对应的 x86/64 combined 镜像。快照版可能没有预装 LuCI。当前只支持有线网卡，不能配置 Wi-Fi、PPPoE 或 VLAN。
+7. 镜像下载完成、校验压缩文件 SHA-256、解压并通过分区检查后，选择目标磁盘。**写入会清除目标磁盘上的所有数据。不要选含重要数据的磁盘。**
+8. 输入完整确认文字（例如 `ERASE /dev/sda`）后才写磁盘；写入结果会逐字节读取并校验 SHA-256。成功后移除 Live 介质，再重启。首次启动 OpenWrt 请在隔离网络中配置，避免其默认 DHCP 服务影响现有局域网。
+
+## 恢复与离线安装
+
+- SquashFS combined 镜像提供 OpenWrt 的只读根文件系统与可写 overlay；根据具体版本，支持恢复出厂配置和 failsafe 机制。例如，正常配置损坏后可通过 OpenWrt 官方恢复出厂流程重置 overlay。它不是第二套独立恢复操作系统，无法保证恢复损坏的磁盘、引导器或硬件。
+- Ext4 combined 镜像适合需要可直接读写根文件系统的场景，不提供同样的只读根恢复机制。
+- 本地镜像入口可以只读挂载 FAT/exFAT/NTFS/Ext2/Ext3/Ext4 分区，选择完整磁盘 `.img` 或 `.img.gz` 进行离线安装或覆盖恢复，原始镜像上限 1 GiB。可输入可信 SHA-256 校验。
+- 安装器不自动迁移/备份旧 OpenWrt 配置，不做无损恢复，不自动扩容根分区。建议另行备份配置和数据。不会写入 USB、可移动、只读、正在使用、已挂载、ISO 文件系统或具有活动映射的磁盘；可以把 USB 用作只读镜像来源。
+- 终端可打开 root shell 做检查，也可按 Ctrl+Alt+F2 切换到备用控制台。Live 系统没有启动 SSH 或远程图形服务。
+
+## 构建
+
+在 x86-64 Linux 上，使用 Python 3、curl、tar、sha256sum、chroot。Debian/Ubuntu 推荐在专用构建机以 root 权限运行：
+
+```bash
+sudo ./build.sh
+```
+
+构建将下载并检查指定 Alpine minirootfs 哈希，通过 Alpine APK 软件包签名验证安装组件，组合 Linux LTS 内核、RAM Live 用户空间与 GRUB 混合 ISO。软件包版本随 v3.25 仓库更新；ISO 内含安装器源代码和 APK 软件包版本清单。原生系统构建使用正常 TLS 校验。无需创建 loop 设备或挂载宿主磁盘。构建产物位于 build/；运行测试：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## 来源与限制
+
+- https://downloads.openwrt.org/
+- https://firmware-selector.openwrt.org/
+- https://alpinelinux.org/
+- https://gitlab.alpinelinux.org/alpine/aports
+
+本项目的安装器源码是新编写的独立工具。Alpine、Linux、GRUB、Python、X.Org 等第三方软件保留其许可。各 APK 包源码构建记录见 Alpine aports，ISO 内的 package-manifest.txt 列出使用的软件包版本。下载清单使用官方 HTTPS 与 SHA-256；并未独立验证 OpenWrt 的发布签名。物理机型号、电源管理、显示器、具体网卡和 ESXi 版本仍需实机验证。
