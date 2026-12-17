@@ -1,4 +1,4 @@
-## OpenWrt Live Installer v0.3.2 (Preview)
+## OpenWrt Live Installer v0.3.2
 
 - Ext4 official release/snapshot installation now supports original capacity, custom integer GiB, or all available disk space. No arbitrary 16 GiB limit.
 - Writes and readback-verifies the original official firmware, applies a separately generated and verified partition table under the exclusive target disk handle, then grows the unmounted Ext4 filesystem using e2fsck/resize2fs and a final clean verification.

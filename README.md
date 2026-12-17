@@ -11,7 +11,7 @@
 
 ## 下载
 
-在 [Releases](https://github.com/sumce/openwrt-live-installer/releases) 选择预发行版的 ISO，并下载 SHA256SUMS 与对应的软件包来源清单。
+在 [Releases](https://github.com/sumce/openwrt-live-installer/releases) 选择所需版本的 ISO（推荐 Latest 正式发行版），并下载 SHA256SUMS 与对应的软件包来源清单。
 
 | 版本 | 镜像文件 | 适用场景 |
 | --- | --- | --- |
@@ -76,6 +76,6 @@ python3 -m unittest discover -s tests -v
 
 本项目原创安装器代码采用 [MIT](LICENSE) 许可证；ISO 内的第三方软件遵循其各自许可证，详见 [THIRD_PARTY.md](THIRD_PARTY.md)。CI 输出的 APK 软件包版本及来源修订信息随构建发布。
 
-CI 针对 pull request 运行单元测试，main 分支变更以矩阵并行构建 GUI 和 CLI ISO。两个版本均须通过 QEMU BIOS/UEFI 启动、版本身份、图形依赖及终端菜单自检，才会一起发布。当 VERSION 对应的版本尚未发布时，成功的 main 构建会发布新的预发行版，不覆盖已发布资产。
+CI 针对 pull request 运行单元测试，main 分支变更以矩阵并行构建 GUI 和 CLI ISO。两个版本均须通过 QEMU BIOS/UEFI 启动、版本身份、图形依赖及终端菜单自检，才会一起发布。当 VERSION 对应的版本尚未发布时，成功的 main 构建会发布新版本。普通版本号（如 0.3.2）作为正式发行版发布；带 -alpha.N、-beta.N、-rc.N 后缀的版本作为预发行版发布。已有版本的 ISO 和校验文件不会覆盖。
 
 [初始 QEMU 验证记录](TESTS.md)；尚无真实物理机或 ESXi 硬件认证。

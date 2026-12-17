@@ -124,24 +124,43 @@ jobs:
           done
           cat dist/gui/SHA256SUMS dist/cli/SHA256SUMS > dist/release/SHA256SUMS
           (cd dist/release && sha256sum -c SHA256SUMS && ls -lh *.iso)
-      - name: Publish missing version as a prerelease
+      - name: Publish version or promote an existing verified release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version="$(tr -d '\r\n' < VERSION)"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
           tag="v$version"
           if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$tag" ]]; then
             echo "Tag and VERSION differ"; exit 1
           fi
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "$tag already exists; assets will not be overwritten."
+          flags=()
+          if [[ "$version" == *-* ]]; then
+            flags=(--prerelease --latest=false)
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            flags=(--latest)
+          fi
+          if existing="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets 2>/dev/null)"; then
+            # Only promote an already-published stable-numbered release on main.
+            # Both original ISO assets and their checksum must exist; never replace
+            # assets, create another release, or promote older tags on a tag build.
+            if [[ "$version" != *-* && "$GITHUB_REF" == refs/heads/main ]] &&
+               jq -e '.isDraft == false and .isPrerelease == true and
+                 ([.assets[] | select(.size > 0) | .name] |
+                 index("OpenWrt-Live-Installer-GUI-x86_64.iso") != null and
+                 index("OpenWrt-Live-Installer-CLI-x86_64.iso") != null and
+                 index("SHA256SUMS") != null)' <<< "$existing" >/dev/null; then
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest
+              echo "Promoted $tag to latest release; retained all existing assets."
+            else
+              echo "$tag already exists; assets will not be overwritten."
+            fi
             exit 0
           fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "OpenWrt Live Installer $tag" \
-            --prerelease --notes-file RELEASE_NOTES.md \
+            "${flags[@]}" --notes-file RELEASE_NOTES.md \
             dist/release/OpenWrt-Live-Installer-GUI-x86_64.iso \
             dist/release/OpenWrt-Live-Installer-CLI-x86_64.iso \
             dist/release/SHA256SUMS dist/release/package-*

@@ -48,8 +48,9 @@ sudo bash build.sh gui
 sudo bash build.sh cli
 python3 -m unittest discover -s tests -v
 ```
-The CI builds both editions in parallel and verifies BIOS/UEFI boot, edition identity, graphical dependency presence or absence and the terminal installer menu before publishing them together as a prerelease. The version number comes from VERSION; existing releases are
-not overwritten. Package versions may change within the pinned Alpine branch;
+The CI builds both editions in parallel and verifies BIOS/UEFI boot, edition identity, graphical dependency presence or absence and the terminal installer menu before publishing them together. VERSION determines the release type: plain
+version numbers are full releases; -alpha.N, -beta.N and -rc.N suffixes are
+prereleases. Existing release assets are not overwritten. Package versions may change within the pinned Alpine branch;
 the actual build inventories are published with the image.
 
 See [TESTS.md](TESTS.md) for the initial implementation's test logs and limitations.
