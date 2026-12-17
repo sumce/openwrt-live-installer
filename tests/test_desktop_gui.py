@@ -40,6 +40,22 @@ class DesktopTest(unittest.TestCase):
                 ui.set_page("disk")
             root.update()
             self.assertTrue(any(state=="disabled" for _,state in ui.controls))
+            # Optional target config is independent of the Live network.
+            ui.prepared={"name":"test.img","size":123,"filesystem":"SquashFS","official":True,"verified":True}
+            ui.set_page("settings")
+            root.update()
+            self.assertIsNone(ui.target_settings())
+            ui.v("target_mode").set("custom")
+            ui.v("target_lan").set("172.22.2.99")
+            ui.sync_controls()
+            self.assertEqual(ui.target_settings()["address"],"172.22.2.99")
+            self.assertEqual(ui.v("address").get(),"172.22.2.23")
+            for label in LANGUAGES.values():
+                ui.set_language(label)
+                root.update()
+                self.assertEqual(ui.target_settings()["address"],"172.22.2.99")
+            with patch.object(ui,"scan_disks"):
+                ui.set_page("disk")
             # Recovery-capable and local images must never show resize controls.
             for filesystem,official in (("SquashFS",True),("Ext4",False),("Ext4",True)):
                 ui.prepared={"name":"test.img","size":123,"filesystem":filesystem,"official":official,"verified":True}

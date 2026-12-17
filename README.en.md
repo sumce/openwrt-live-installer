@@ -21,7 +21,8 @@ but omits the unused Noto Serif CJK collections.
 - Download and enumerate official OpenWrt stable releases and snapshots.
 - Select Ext4 or SquashFS combined BIOS/EFI images; SquashFS supports the
   firmware's own failsafe and factory-reset mechanisms, where present.
-- Configure wired networking through DHCP or manual IPv4.
+- Configure Live wired networking through DHCP or manual IPv4.
+- Optionally preconfigure the installed firmware's LAN IPv4, subnet, DHCPv4 server, upstream gateway and DNS on a verified official image. Defaults are preserved unless enabled; WAN device mapping and IPv6 defaults are unchanged. Local restores are never customized.
 - Offline installation or overwrite recovery from full disk IMG/IMG.GZ files.
 - Verify official SHA-256 before writing, check image structure, request explicit
   whole-disk confirmation, and verify the written bytes by readback.
@@ -34,7 +35,7 @@ Boot with Secure Boot disabled; 4 GiB RAM recommended. Choose terminal or GUI as
 configure Ethernet, prepare an image, explicitly select the target disk, and
 confirm the destructive operation. Remove installation media and reboot when
 verification finishes. Start OpenWrt in an isolated network to avoid unintended
-DHCP conflicts.
+DHCP conflicts. Optional LAN setup uses the OpenWrt x86 boot configuration restore handoff, adding a small archive to a temporary verified firmware copy, without changing the root filesystem or partition geometry; the customized image is separately hashed and read back.
 
 **Installation overwrites the entire selected target disk.** Back up essential
 data and configuration first. USB disks are not eligible targets. Live recovery

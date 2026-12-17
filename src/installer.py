@@ -374,9 +374,14 @@ def prepare_image(item=None, local=None, expected=None, progress=print, source="
 def cleanup(prepared):
     if prepared: shutil.rmtree(prepared["path"].parent,ignore_errors=True)
 
-def install_with_capacity(prepared,disk,confirmation,progress=print,root_gib=None):
+def install_with_capacity(prepared,disk,confirmation,progress=print,root_gib=None,config=None):
     if confirmation != f"ERASE {disk['path']}":
         raise ValueError("Exact confirmation text required")
+    if config is not None:
+        import target_config
+        with tempfile.TemporaryDirectory(prefix="initial-lan-",dir=prepared["path"].parent) as directory:
+            customized=target_config.customized_image(prepared,config,directory,progress)
+            return install_with_capacity(customized,disk,confirmation,progress,root_gib)
     if not root_gib:
         return install(prepared,disk,confirmation,progress)
     import capacity
@@ -387,13 +392,13 @@ def install_with_capacity(prepared,disk,confirmation,progress=print,root_gib=Non
     if int(run(["blockdev","--getss",disk["path"]]))!=512:
         raise ValueError("Expansion requires the official 512-byte logical sector layout")
     plan=capacity.make_plan(prepared,int(disk["size"]),root_gib,progress)
-    # Only the original image bytes are written and read back. Partition table
+    # The prepared image bytes (original, or locally customized) are read back. Partition table
     # metadata is then applied and verified under the same exclusive disk handle.
     install(prepared,disk,confirmation,progress,plan=plan)
     try:
         capacity.finish_on_disk(disk,plan,progress)
     except Exception as e:
-        raise RuntimeError("Original image was written and verified; filesystem expansion did not complete. "
+        raise RuntimeError("Prepared image was written and verified; filesystem expansion did not complete. "
                            "Do not assume the requested capacity is usable. "+str(e)) from e
     progress("Installation complete. Remove installer media and reboot.")
 
@@ -493,6 +498,15 @@ def cli():
                 prepared=prepare_image(item,local,expected,source=source)
                 try:
                     print(f"Prepared: {prepared['name']} ({prepared['size']/1024**2:.1f} MiB)")
+                    config=None
+                    import target_config
+                    if target_config.supported(prepared) and input("Configure installed OpenWrt LAN (optional)? [y/N]: ").strip().lower()=="y":
+                        lan=input("LAN IPv4 [192.168.1.1]: ").strip() or "192.168.1.1"
+                        mask=input("LAN subnet prefix or mask [24]: ").strip() if "/" not in lan else ""
+                        dhcp=choose(["on","off"],"LAN DHCPv4 server")
+                        config=target_config.validate(lan,mask,dhcp,input("LAN upstream gateway (optional, e.g. bypass router): "),input("LAN DNS servers (optional): "))
+                        print(f"First-boot LAN: {config['address']}/{config['prefix']} · DHCPv4 {config['dhcp']}")
+                        print("Use the new LAN IP to access OpenWrt after boot; LuCI depends on the selected firmware.")
                     disk=choose(eligible_disks(),"Target disk (ALL DATA WILL BE LOST)",describe)
                     root_gib=None
                     if prepared.get("official") and prepared.get("filesystem")=="Ext4":
@@ -500,7 +514,7 @@ def cli():
                     elif prepared.get("filesystem")=="SquashFS":
                         print("Recovery-capable SquashFS preserves the original partition layout.")
                     print("WARNING: The entire target disk will be overwritten. Back up data first.")
-                    install_with_capacity(prepared,disk,input(f"Type ERASE {disk['path']} exactly: "),root_gib=root_gib)
+                    install_with_capacity(prepared,disk,input(f"Type ERASE {disk['path']} exactly: "),root_gib=root_gib,config=config)
                 finally: cleanup(prepared)
             elif action=="4":
                 for d in disk_list(): print(describe(d), "-",d["reason"] or "eligible")

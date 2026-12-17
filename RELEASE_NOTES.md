@@ -1,9 +1,8 @@
-## OpenWrt Live Installer v0.3.2
+## OpenWrt Live Installer v0.3.3
 
-- Ext4 official release/snapshot installation now supports original capacity, custom integer GiB, or all available disk space. No arbitrary 16 GiB limit.
-- Writes and readback-verifies the original official firmware, applies a separately generated and verified partition table under the exclusive target disk handle, then grows the unmounted Ext4 filesystem using e2fsck/resize2fs and a final clean verification.
-- Boot partition, starting sectors, partition IDs and filesystem UUID are preserved. Actual limits follow the disk's logical sector size, partition-table format and Ext4 features. Legacy MBR cannot address all of a disk larger than 2 TiB; choose UEFI/GPT.
-- Recovery-capable SquashFS and all local image restores deliberately preserve the source partition layout and do not expose a resize option.
-- Retains fullscreen multilingual GUI, IPv4/netmask setup, official/CDN/USTC/NJU mirrors, download speed/progress and cancellation, CLI edition, and BIOS/UEFI boot support.
+- Optional installed OpenWrt LAN configuration in both GUI and CLI: IPv4, subnet prefix/netmask, DHCPv4, optional upstream gateway and DNS.
+- A new GUI wizard step separates installer networking from installed firmware networking. Defaults are preserved unless customization is explicitly selected; the finish page shows the chosen LAN address.
+- Verified official Ext4 and SquashFS images use OpenWrt's first-boot configuration archive mechanism; the original image remains untouched and the customized image is independently hashed and readback verified. Root filesystem and partition geometry are unchanged by LAN customization. Local restores remain unmodified.
+- Fixed misleading capacity guidance before an image has been prepared. Ext4 capacity options remain unchanged; recovery-capable SquashFS and local restores do not expose partition resizing.
+- WAN and IPv6 remain at firmware defaults; avoid duplicate DHCP servers on existing networks. Snapshot images may lack LuCI. Secure Boot must remain disabled. Installation erases the selected target disk; back up important data.
 
-**Important:** Secure Boot must be disabled. Installation erases the selected disk's existing layout/data; it is not a secure data erasure utility. Back up important data. If filesystem expansion fails after the base image has been written, the installer stops and reports the error rather than declaring success. Physical ESXi/hardware still require validation.

@@ -9,7 +9,7 @@ import installer
 
 def main():
     profile = installer.edition()
-    for command in ("sfdisk","e2fsck","resize2fs"):
+    for command in ("sfdisk","e2fsck","resize2fs","blkid","debugfs","mcopy","mdir"):
         if not shutil.which(command):
             raise RuntimeError("Missing disk expansion tool: "+command)
     if str(installer.parse_ipv4("172.22.2.23"))!="172.22.2.23/24":

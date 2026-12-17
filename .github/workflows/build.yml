@@ -26,7 +26,7 @@ jobs:
       - name: Install test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends python3-tk xvfb xauth fdisk e2fsprogs
+          sudo apt-get install -y --no-install-recommends python3-tk xvfb xauth fdisk e2fsprogs mtools
       - name: Test installer and editions
         run: |
           xvfb-run -a -s "-screen 0 800x600x24" /usr/bin/python3 -m unittest discover -s tests -v

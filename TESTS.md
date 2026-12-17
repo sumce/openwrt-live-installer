@@ -24,3 +24,18 @@
 - Actual 128 GiB QEMU virtio disk: downloaded official stable 25.12.6 Ext4 EFI image SHA matched official catalog, original image wrote and readback-verified, generated GPT metadata applied and readback-verified, partition 2 grew to 137,420,865,536 bytes, and in-place e2fsck/resize2fs/final read-only check passed. The source and test virtual drive were isolated from all host disks.
 - Fixed lsblk inventory to explicitly request the partition tree; a real read-only mounted target child caused its entire parent disk to be protected from selection.
 - The resulting 128 GiB disk successfully booted OpenWrt 25.12.6 directly under UEFI; df reported 126.3G Ext4 root capacity, mounted read/write. GRUB emitted a non-blocking `can't find command search` message during boot; kernel and OpenWrt reached the root console. Real ESXi remains untested for v0.3.2.
+
+### v0.3.3 initial LAN configuration
+
+Local validation used official x86 25.12.6 Ext4/UEFI and SquashFS/BIOS full-disk
+images plus an official Ext4/UEFI snapshot. QEMU used a restricted user-mode
+virtual NIC (no physical NIC or target disk). The 25.12.6 guests both applied
+172.22.2.23/24, gateway 172.22.2.1, DNS 1.1.1.1 and 8.8.8.8 and disabled
+DHCPv4, leaving IPv6 defaults intact. The address appeared on br-lan, the
+first-boot script was consumed, and both guests kept the settings on restart.
+The snapshot applied 10.1.2.3/29 with DHCPv4 enabled and a bounded DHCP pool.
+Unit tests verify archive creation/readback for FAT and Ext4 boot partitions,
+source-image invariance, unchanged bytes outside the boot partition, handling
+of an existing archive, input validation, and the unchanged no-config path.
+GUI widget tests are included in CI; physical hardware and ESXi have not
+been independently certified.

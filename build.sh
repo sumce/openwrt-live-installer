@@ -59,7 +59,7 @@ rm -rf "$R/tmp/isofiles" "$R/tmp/$ISO"
 mkdir -p "$R/opt/openwrt-installer" "$R/root" "$R/tmp/isofiles/boot/grub" "$R/dev" "$R/run" "$R/proc" "$R/sys"
 cp src/init "$R/init"
 printf '%s\n' "$PROFILE" > "$R/opt/openwrt-installer/profile"
-cp src/{installer.py,capacity.py,menu.sh,udhcpc.sh,selftest.py} "$R/opt/openwrt-installer/"
+cp src/{installer.py,capacity.py,target_config.py,menu.sh,udhcpc.sh,selftest.py} "$R/opt/openwrt-installer/"
 if [ "$PROFILE" = gui ]; then
   cp src/{desktop.py,gui_strings.py} "$R/opt/openwrt-installer/"
 else

@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog
 import installer as i
 import capacity
+import target_config
 from gui_strings import LANGUAGES, tr
 
 BG="#f5f7fa"; WHITE="#ffffff"; INK="#172333"; MUTED="#56687a"
@@ -28,7 +29,7 @@ class Desktop:
         self.cancellable=False
         self.cancel_event=threading.Event()
         self.page="network"; self.source_mode="online"
-        self.prepared=None; self.completed=False
+        self.prepared=None; self.completed=False; self.installed_lan=None
         self.versions=[]; self.images=[]; self.disks=[]; self.partitions=[]; self.speed_results={}
         self.ifaces=[]; self.net_result=""
         self.last_status="ready"; self.last_detail=""
@@ -36,7 +37,9 @@ class Desktop:
         self.vars={k:tk.StringVar(root,value=v) for k,v in {
             "iface":"","method":"dhcp","address":"","prefix":"24","gateway":"",
             "dns":"1.1.1.1, 8.8.8.8","version":"","image":"","mirror":"Official",
-            "partition":"","path":"","sha":"","disk":"","capacity":"","capacity_mode":"default"}.items()}
+            "partition":"","path":"","sha":"","disk":"","capacity":"","capacity_mode":"default",
+            "target_mode":"default","target_lan":"192.168.1.1","target_mask":"24",
+            "target_dhcp":"on","target_gateway":"","target_dns":""}.items()}
         self.status=tk.StringVar(root)
         self.style=ttk.Style(root)
         self.style.theme_use("clam")
@@ -135,7 +138,7 @@ class Desktop:
         self.render()
     def render(self):
         for child in self.root.winfo_children(): child.destroy()
-        self.controls=[]; self.manual_controls=[]; self.capacity_entry=None
+        self.controls=[]; self.manual_controls=[]; self.capacity_entry=None; self.settings_controls=[]
         self.configure_style()
         self.width=self.root.winfo_screenwidth()
         narrow=self.width<900
@@ -166,7 +169,7 @@ class Desktop:
         body=tk.Frame(self.root,bg=BG); body.pack(fill="both",expand=True)
         side=tk.Frame(body,bg=NAV,width=145 if narrow else 205)
         side.pack(side="left",fill="y"); side.pack_propagate(False)
-        for step,key in enumerate(("network","source","disk","finish"),1):
+        for step,key in enumerate(("network","source","settings","disk","finish"),1):
             selected=self.page==key
             b=tk.Button(side,text=f"{step}  {self.t(key)}",anchor="w",font=self.font,
                         bg=NAV_ACTIVE if selected else NAV,fg=WHITE if selected else "#c9d5df",
@@ -204,6 +207,8 @@ class Desktop:
             for w in self.manual_controls: w.configure(state="disabled")
         if self.capacity_entry is not None:
             self.capacity_entry.configure(state="normal" if not self.active and self.v("capacity_mode").get()=="custom" else "disabled")
+        for w,state in self.settings_controls:
+            w.configure(state=state if not self.active and target_config.supported(self.prepared) and self.v("target_mode").get()=="custom" else "disabled")
         self.cancel_button.configure(state="normal" if self.active and self.cancellable else "disabled")
 
     def task(self,fn,done=None,cancellable=False):
@@ -301,6 +306,7 @@ class Desktop:
             self.v("capacity").set("")
             self.v("capacity_mode").set("default")
             self.v("disk").set("")
+            self.v("target_mode").set("default")
     def change_source_mode(self,mode):
         if self.source_mode!=mode: self.invalidate_prepared(); self.source_mode=mode
         self.render()
@@ -364,7 +370,7 @@ class Desktop:
         self.task(lambda:i.probe_sources(item),done)
     def prepared_done(self,prepared):
         self.invalidate_prepared(); self.prepared=prepared
-        self.status_text("prepared"); self.set_page("disk")
+        self.status_text("prepared"); self.set_page("settings" if target_config.supported(prepared) else "disk")
     def prepare_online(self):
         item=self.image_selection()
         if item["boot"]!=i.boot_mode() and not self.yes("boot_mismatch"): return
@@ -393,6 +399,35 @@ class Desktop:
         self.invalidate_prepared()
         self.task(lambda:i.prepare_image(local=path,expected=checksum,progress=self.progress),self.prepared_done,True)
 
+    def target_settings(self):
+        if not target_config.supported(self.prepared) or self.v("target_mode").get()!="custom":
+            return None
+        return target_config.validate(*(self.v(k).get() for k in
+            ("target_lan","target_mask","target_dhcp","target_gateway","target_dns")))
+    def settings_next(self):
+        self.target_settings()
+        self.set_page("disk")
+    def page_settings(self,p):
+        self.label(p,"settings_intro",1)
+        if not target_config.supported(self.prepared):
+            self.label(p,"settings_unavailable",2)
+            self.buttons(p,3,[("back",lambda:self.set_page("source"),False),("next",self.settings_next,True)])
+            return
+        modes=ttk.Frame(p)
+        for key,mode in (("settings_default","default"),("settings_custom","custom")):
+            self.register(ttk.Radiobutton(modes,text=self.t(key),variable=self.v("target_mode"),value=mode,command=self.sync_controls)).pack(anchor="w")
+        modes.grid(row=2,column=0,columnspan=2,sticky="w",pady=4)
+        for row,label,key in ((3,"lan_address","target_lan"),(4,"mask","target_mask"),(6,"lan_gateway","target_gateway"),(7,"dns","target_dns")):
+            w=self.entry(p,key)
+            self.settings_controls.append((w,"normal")); self.field(p,label,w,row)
+        dhcp=ttk.Frame(p)
+        for key,mode in (("dhcp_on","on"),("dhcp_off","off")):
+            w=self.register(ttk.Radiobutton(dhcp,text=self.t(key),variable=self.v("target_dhcp"),value=mode))
+            w.pack(anchor="w"); self.settings_controls.append((w,"normal"))
+        self.field(p,"lan_dhcp",dhcp,5)
+        self.label(p,"settings_hint",8)
+        self.buttons(p,9,[("back",lambda:self.set_page("source"),False),("next",self.settings_next,True)])
+
     def page_disk(self,p):
         self.label(p,"target_intro",1)
         if self.prepared:
@@ -414,11 +449,11 @@ class Desktop:
             self.capacity_entry=self.entry(p,"capacity")
             self.field(p,"custom_gib",self.capacity_entry,8)
             self.label(p,"capacity_hint",9)
-        else: self.label(p,"capacity_local",8)
+        elif self.prepared: self.label(p,"capacity_local",8)
         ttk.Separator(p).grid(row=10,column=0,columnspan=2,sticky="ew",pady=8)
         self.label(p,"erase_warn",11,style="Alert.TLabel")
         f=ttk.Frame(p); f.grid(row=12,column=0,columnspan=2,sticky="w",pady=8)
-        self.button(f,"back",lambda:self.set_page("source")).pack(side="left",padx=(0,7))
+        self.button(f,"back",lambda:self.set_page("settings" if target_config.supported(self.prepared) else "source")).pack(side="left",padx=(0,7))
         b=self.button(f,"install",self.flash,danger=True); b.pack(side="left")
         if not self.prepared or not self.available:
             self.controls[-1]=(b,"disabled"); b.configure(state="disabled")
@@ -437,24 +472,29 @@ class Desktop:
         prepared=self.prepared
         mode=self.v("capacity_mode").get()
         root_gib=None
-        extra=""
+        config=self.target_settings()
+        extra=("\n"+self.t("lan_address")+": "+config["address"]+"/"+str(config["prefix"])) if config else ""
         if prepared.get("official") and prepared.get("filesystem")=="Ext4" and mode!="default":
             root_gib="all" if mode=="all" else self.v("capacity").get().strip()
             if not root_gib: raise ValueError(self.t("custom_gib"))
             _,_,_,sectors,_=capacity.root_geometry(prepared,int(d["size"]),root_gib)
-            extra=f"\n{self.t('capacity')}: {sectors*512/1024**3:.2f} GiB"
+            extra+=f"\n{self.t('capacity')}: {sectors*512/1024**3:.2f} GiB"
         if int(d["size"])<prepared["size"]: return self.warning("disk_small")
         token=f"ERASE {d['path']}"
         typed=simpledialog.askstring(self.t("confirm"),i.describe(d)+extra+"\n\n"+self.t("erase_warn")+"\n\n"+self.t("type_token")+"\n"+token,parent=self.root)
         if typed!=token: return
         def done(_):
+            self.installed_lan=config["address"] if config else None
             self.completed=True; self.page="finish"; self.status_text("complete")
             self.render()
-        self.task(lambda:i.install_with_capacity(prepared,d,typed,self.progress,root_gib),done)
+        self.task(lambda:i.install_with_capacity(prepared,d,typed,self.progress,root_gib,config),done)
     def page_finish(self,p):
         self.label(p,"complete",1,style="Section.TLabel")
         self.label(p,"remove",2)
-        self.buttons(p,3,[("reboot",self.reboot,True)])
+        if self.installed_lan:
+            self.label(p,"settings_access",3)
+            ttk.Label(p,text="http://"+self.installed_lan,style="Section.TLabel").grid(row=4,column=0,columnspan=2,sticky="w")
+        self.buttons(p,5,[("reboot",self.reboot,True)])
     def close(self):
         if self.active: return self.warning("busy")
         i.cleanup(self.prepared)

@@ -2,6 +2,18 @@
 LANGUAGES={"zh":"简体中文","en":"English","ja":"日本語","ko":"한국어"}
 # key | English | Simplified Chinese | Japanese | Korean
 _ROWS="""network|Network|网络配置|ネットワーク|네트워크
+settings|OpenWrt setup|OpenWrt 配置|OpenWrt 設定|OpenWrt 설정
+settings_intro|Optional first-boot LAN settings for the installed OpenWrt, separate from the Live network.|可选：配置安装后 OpenWrt 首次启动的 LAN 网络，与 Live 安装环境的网络独立。|インストール後の OpenWrt の初回 LAN 設定です。Live 環境とは別です。|설치된 OpenWrt의 최초 부팅 LAN 설정입니다. Live 네트워크와 별개입니다.
+settings_unavailable|Prepare an official verified image to enable these settings. Local restore is unchanged.|准备官方已校验镜像后可配置；本地还原不修改。|検証済みの公式イメージが必要です。ローカル復元は変更しません。|검증된 공식 이미지가 필요합니다. 로컬 복원은 변경하지 않습니다.
+settings_default|Keep firmware defaults|保留固件默认配置|ファームウェアの初期設定を維持|펌웨어 기본값 유지
+settings_custom|Customize LAN settings|自定义 LAN 网络|LAN 設定を変更|LAN 설정 지정
+lan_address|LAN IPv4 address|LAN 管理 IP|LAN IPv4 アドレス|LAN IPv4 주소
+lan_gateway|LAN upstream gateway (optional)|LAN 上级网关（可选）|LAN 上位ゲートウェイ (省略可)|LAN 상위 게이트웨이 (선택)
+lan_dhcp|LAN DHCPv4 server|LAN DHCPv4 服务|LAN DHCPv4 サーバー|LAN DHCPv4 서버
+dhcp_on|Enable|启用|有効|활성화
+dhcp_off|Disable|关闭|無効|비활성화
+settings_hint|WAN and IPv6 defaults are unchanged. Do not enable DHCPv4 on a LAN that already has a DHCP server. Leave gateway blank for a normal WAN router; IPv6 RA/DHCPv6 may still run.|WAN 和 IPv6 保留固件默认配置。已有 DHCP 服务器的局域网，请关闭此设备的 DHCPv4 服务。普通 WAN 路由模式请留空上级网关；IPv6 RA/DHCPv6 仍可能启用。|WAN と IPv6 は初期設定のままです。既存の DHCP サーバーがある LAN では DHCPv4 を無効にしてください。通常の WAN ルーターでは上位ゲートウェイを空欄にします。|WAN 및 IPv6 기본값은 유지됩니다. 기존 DHCP 서버가 있는 LAN에서는 DHCPv4를 끄세요. 일반 WAN 라우터는 상위 게이트웨이를 비워 두세요.
+settings_access|After first boot, use this LAN address (web UI depends on the installed firmware).|首次启动后使用以下 LAN 地址（网页管理界面取决于所安装的固件）。|初回起動後は以下の LAN アドレスを使用します (Web UI はファームウェアによります)。|첫 부팅 후 다음 LAN 주소를 사용하세요 (웹 UI는 설치된 펌웨어에 따라 다릅니다).
 source|System image|系统镜像|システムイメージ|시스템 이미지
 disk|Installation target|安装目标|インストール先|설치 대상
 finish|Finish|完成|完了|완료
@@ -73,7 +85,7 @@ original|Keep image default|保持镜像默认|イメージの既定値|이미�
 custom_size|Custom capacity|自定义容量|容量を指定|사용자 지정 용량
 fill_disk|Use all available space|使用全部可用空间|利用可能な全領域|사용 가능한 전체 공간
 custom_gib|Custom root size (GiB)|自定义根分区（GiB）|指定容量 (GiB)|사용자 지정 루트 크기 (GiB)
-capacity_hint|Root capacity is limited only by target geometry and Ext4 format. The boot partition is unchanged.|容量由目标磁盘、分区表和 Ext4 格式决定，引导分区保持不变。|容量はディスクとパーティション形式、Ext4 によって決まります。起動領域は変更しません。|용량은 디스크, 파티션 형식 및 Ext4에 따라 결정됩니다. 부팅 영역은 유지됩니다.
+capacity_hint|Root capacity is limited only by target geometry and Ext4 format. Expansion does not resize the boot partition.|容量由目标磁盘、分区表和 Ext4 格式决定，扩容不改变引导分区大小。|容量はディスクとパーティション形式、Ext4 によって決まります。起動領域のサイズは変更しません。|용량은 디스크, 파티션 형식 및 Ext4에 따라 결정됩니다. 부팅 영역 크기는 유지됩니다.
 capacity_local|SquashFS recovery and local restore preserve the original layout.|SquashFS 恢复型镜像和本地还原保留原始分区布局。|SquashFS とローカル復元は元のレイアウトを保持します。|SquashFS 및 로컬 복원은 기존 레이아웃을 유지합니다.
 sq_hint|SquashFS stays read-only. OpenWrt initializes the writable overlay on first boot.|SquashFS 仍为只读，OpenWrt 首次启动时初始化可写 overlay。|SquashFS は読み取り専用のままです。初回起動時に overlay を初期化します。|SquashFS는 읽기 전용이며 첫 부팅에서 쓰기 가능한 overlay를 초기화합니다.
 erase_warn|All data on the selected disk will be lost. Mounted, USB, read-only and active disks are protected.|所选磁盘的全部数据都会丢失。已挂载、USB、只读及使用中的磁盘受保护。|対象ディスクの全データが失われます。使用中、USB、読み取り専用ディスクは保護されます。|선택 디스크의 모든 데이터가 삭제됩니다. 마운트, USB, 읽기 전용 및 사용 중인 디스크는 보호됩니다.
