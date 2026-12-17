@@ -20,7 +20,8 @@ class TestProfiles(unittest.TestCase):
                 "lib/firmware/intel/iwlwifi/sample":"wifi",
                 "lib/firmware/intel/ice/sample":"wired",
                 "usr/share/fonts/noto/NotoSansCJK-Regular.ttc":"sans",
-                "usr/share/fonts/noto/NotoSerifCJK-Regular.ttc":"serif"
+                "usr/share/fonts/noto/NotoSerifCJK-Regular.ttc":"serif",
+                "usr/lib/python3.14/tkinter/__init__.py":"tk wrapper"
             }
             for name,value in files.items():
                 p=root/name; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(value)
@@ -34,5 +35,8 @@ class TestProfiles(unittest.TestCase):
                 if profile=="gui":
                     self.assertNotIn(b"NotoSerifCJK-Regular.ttc",data)
                     self.assertIn(b"NotoSansCJK-Regular.ttc",data)
+                    self.assertIn(b"usr/lib/python3.14/tkinter/__init__.py",data)
+                else:
+                    self.assertNotIn(b"usr/lib/python3.14/tkinter/__init__.py",data)
 
 if __name__=="__main__": unittest.main()

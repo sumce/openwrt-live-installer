@@ -9,18 +9,19 @@ import installer
 
 def main():
     profile = installer.edition()
-    tk = importlib.util.find_spec("tkinter") is not None
+    tk = importlib.util.find_spec("_tkinter") is not None
+    tkinter_wrapper = importlib.util.find_spec("tkinter") is not None
     xorg = shutil.which("Xorg") is not None
     xinit = shutil.which("xinit") is not None
     if profile=="gui":
-        if not all((tk,xorg,xinit)):
+        if not all((tk,tkinter_wrapper,xorg,xinit)):
             raise RuntimeError("GUI edition is missing Tk or X.Org")
         import tkinter
         tkinter.Tcl()
         if not Path("/usr/share/fonts/noto/NotoSansCJK-Regular.ttc").is_file():
             raise RuntimeError("GUI edition is missing the Chinese sans-serif font")
     else:
-        if any((tk,xorg,xinit)):
+        if any((tk,tkinter_wrapper,xorg,xinit)):
             raise RuntimeError("CLI edition unexpectedly includes graphical dependencies")
     p=subprocess.run([sys.executable,str(Path(__file__).with_name("installer.py"))],
                      input="6\n",capture_output=True,text=True,timeout=15,check=True)

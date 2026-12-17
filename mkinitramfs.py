@@ -20,6 +20,11 @@ exclude.add("lib/firmware/intel/iwlwifi")
 if profile=="gui":
     exclude.update({"usr/share/fonts/noto/NotoSerifCJK-Regular.ttc",
                     "usr/share/fonts/noto/NotoSerifCJK-Bold.ttc"})
+else:
+    # Alpine's basic Python package can ship the pure Python Tkinter wrapper
+    # even when the native extension is absent. Remove this unusable wrapper.
+    for python_dir in (root/"usr/lib").glob("python3.*"):
+        exclude.add(str((python_dir/"tkinter").relative_to(root)))
 # Directory scaffolding is preserved; temporary content is not.
 empty_dirs={"boot","tmp","run","dev","proc","sys","var/cache/apk"}
 inode=1
