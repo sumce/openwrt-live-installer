@@ -1,0 +1,176 @@
+acl-libs-2.3.2-r1 - Access control list utilities (libraries)
+agetty-2.42.4-r3 - agetty program from util-linux
+alpine-baselayout-3.8.0-r0 - Alpine base dir structure and init scripts
+alpine-baselayout-data-3.8.0-r0 - Alpine base dir structure and init scripts
+alpine-keys-2.6-r0 - Public keys for Alpine Linux packages
+alpine-release-3.25.1-r0 - Alpine release data
+apk-tools-3.0.12-r0 - Alpine Package Keeper - package manager for alpine
+blkid-2.42.4-r3 - Block device identification tool from util-linux
+brotli-libs-1.2.1-r0 - Generic lossless compressor (libraries)
+busybox-1.38.0-r9 - Size optimized toolbox of many common UNIX utilities
+busybox-binsh-1.38.0-r9 - busybox ash /bin/sh
+ca-certificates-bundle-20261020-r0 - Pre generated bundle of Mozilla certificates
+cfdisk-2.42.4-r3 - Curses based partition table manipulator from util-linux
+cryptsetup-libs-2.8.8-r0 - Cryptsetup shared library
+device-mapper-2.03.44-r1 - Device mapper userspace library and tools from LVM2
+device-mapper-libs-2.03.44-r1 - Device-mapper shared library
+device-mapper-udev-2.03.44-r1 - Device mapper udev rules
+dmesg-2.42.4-r3 - dmesg tool from util-linux
+efibootmgr-18-r2 - Linux user-space application to modify the Intel Extensible Firmware Interface
+efivar-libs-39-r1 - Tools and library to manipulate EFI variables (libraries)
+encodings-1.1.0-r0 - X.org font encoding files
+eudev-3.2.15-r0 - init system agnostic fork of systemd-udev
+eudev-libs-3.2.15-r0 - Dynamic library to access udev device information
+findmnt-2.42.4-r3 - Find mount from util-linux
+flock-2.42.4-r3 - File locker from util-linux
+font-alias-1.0.6-r0 - X.org font alias files
+font-cursor-misc-1.0.4-r1 - X.org misc font
+font-dejavu-2.37-r6 - Font family based on the Bitstream Vera Fonts with a wider range of characters
+font-misc-misc-1.1.3-r1 - X.org misc font
+font-noto-cjk-0_git20220127-r1 - Google's font family that aims to support all the world's languages (cjk)
+fontconfig-2.18.4-r0 - Library for configuring and customizing font access
+freetype-2.14.3-r0 - TrueType font rendering library
+fstrim-2.42.4-r3 - File system trim from util-linux
+gmp-6.3.0-r4 - free library for arbitrary precision arithmetic
+grub-2.16-r4 - Bootloader with support for Linux, Multiboot and more
+grub-bios-2.16-r4 - Bootloader with support for Linux, Multiboot and more (BIOS version)
+grub-efi-2.16-r4 - Bootloader with support for Linux, Multiboot and more (EFI version)
+hexdump-2.42.4-r3 - Hexdump from util-linux
+hwdata-pci-0.413-r0 - Hardware identification and configuration data (pci data)
+iproute2-7.3.0-r0 - IP Routing Utilities
+iproute2-minimal-7.3.0-r0 - IP Routing Utilities (/sbin/ip only)
+iproute2-ss-7.3.0-r0 - IP Routing Utilities (socket statistics tool)
+iproute2-tc-7.3.0-r0 - IP Routing Utilities (traffic control and XDP support)
+json-c-0.19-r1 - A JSON implementation in C
+kmod-34.4-r0 - Linux kernel module management utilities
+kmod-libs-34.4-r0 - Linux kernel module management utilities (libraries)
+lddtree-1.27-r0 - List dynamic dependencies as a tree
+libapk-3.0.12-r0 - Alpine Package Keeper - package manager for alpine
+libblkid-2.42.4-r3 - Block device identification library from util-linux
+libbsd-0.12.2-r0 - commonly-used BSD functions not implemented by all libcs
+libburn-1.5.8-r0 - Library for reading, mastering and writing optical discs
+libbz2-1.0.8-r6 - Shared library for bz2
+libcap-ng-0.9.6-r0 - POSIX capabilities library
+libcap2-2.78-r1 - POSIX 1003.1e capabilities (libraries)
+libcrypto3-3.5.10-r0 - Crypto library from openssl
+libdrm-2.4.134-r0 - Userspace interface to kernel DRM services
+libeconf-0.8.8-r0 - Enhanced Config File Parser
+libedit-20260512.3.1-r0 - BSD line editing library
+libelf-0.195-r0 - Library to read, modify and create ELF files
+libepoxy-1.5.10-r1 - Direct Rendering Manager runtime library
+libevdev-1.13.6-r0 - Kernel Evdev Device Wrapper Library
+libexpat-2.11.0-r0 - XML Parser library written in C (libraries)
+libfdisk-2.42.4-r3 - Partitioning library for fdisk-like programs
+libffi-3.8.3-r0 - portable, high level programming interface to various calling conventions.
+libfontenc-1.1.10-r0 - X11 font encoding library
+libgcc-15.2.0-r9 - GNU C compiler runtime libraries
+libice-1.1.2-r0 - X11 Inter-Client Exchange library
+libinput-libs-1.32.0-r0 - Library for handling input devices (libraries)
+libinput-udev-1.32.0-r0 - Library for handling input devices (udev rules)
+libintl-1.0-r0 - GNU gettext runtime library
+libisoburn-1.5.8-r0 - Library to enable creation and expansion of ISO-9660 filesystems
+libisofs-1.5.8-r0 - Library to pack up hard disk files and directories into a ISO 9660 disk image
+libmd-1.3.0-r0 - Message Digest functions from BSD systems
+libmnl-1.0.5-r2 - Library for minimalistic netlink
+libmount-2.42.4-r3 - Block device identification library from util-linux
+libncursesw-6.6_p20261114-r0 - Console display library (libncursesw)
+libpanelw-6.6_p20261114-r0 - Console display library (libpanelw)
+libpciaccess-0.19-r0 - X11 PCI access library
+libpng-1.6.59-r0 - Portable Network Graphics library
+libsm-1.2.6-r0 - X11 Session Management library
+libsmartcols-2.42.4-r3 - Formatting library for ls-like programs
+libssl3-3.5.10-r0 - SSL shared libraries
+libstdc++-15.2.0-r9 - GNU C++ standard runtime library
+libuuid-2.42.4-r3 - DCE compatible Universally Unique Identifier library
+libx11-1.8.14-r0 - X11 client-side library
+libxau-1.0.12-r0 - X11 authorisation library
+libxcb-1.17.0-r2 - X11 client-side library
+libxcvt-0.1.3-r0 - xorg xcvt library and cvt program
+libxdmcp-1.1.5-r1 - X11 Display Manager Control Protocol library
+libxext-1.3.7-r0 - X11 miscellaneous extensions library
+libxfont2-2.0.10-r0 - X.Org X11 libXfont2 runtime library
+libxft-2.3.9-r0 - FreeType-based font drawing library for X
+libxkbfile-1.2.0-r0 - X11 keyboard file manipulation library
+libxml2-2.13.9-r5 - XML parsing library, version 2
+libxmu-1.3.1-r0 - X11 miscellaneous micro-utility library
+libxrender-0.9.13-r0 - X Rendering Extension client library
+libxshmfence-1.3.3-r0 - X11 shared memory fences
+libxt-1.3.1-r0 - X11 toolkit intrinsics library
+libxtables-1.8.13-r0 - Linux kernel firewall, NAT and packet mangling tools (xtables library)
+libxxf86vm-1.1.7-r0 - X11 XFree86 video mode extension library
+linux-firmware-dell-20261124-r0 - firmware files for linux (dell folder)
+linux-firmware-hp-20261124-r0 - firmware files for linux (hp folder)
+linux-firmware-intel-20261124-r0 - firmware files for linux (intel folder including iwlwifi)
+linux-firmware-lenovo-20261124-r0 - firmware files for linux (lenovo folder)
+linux-firmware-none-20261124-r0 - Empty linux firwmare package for those who does not need any firmware
+linux-firmware-realtek-20261124-r0 - firmware files for linux (realtek folder)
+linux-lts-7.3.9-r0 - Linux lts kernel
+linux-pam-1.7.3-r0 - Linux PAM (Pluggable Authentication Modules for Linux)
+llvm23-libs-23.1.6-r0 - LLVM 23 runtime library
+logger-2.42.4-r3 - Logger from util-linux
+losetup-2.42.4-r3 - Loop disk setup from util-linux
+lsblk-2.42.4-r3 - Block device list tool from util-linux
+lscpu-2.42.4-r3 - CPU architecture information helper
+mcookie-2.42.4-r3 - Generate random numbers for xauth from util-linux
+mdev-conf-4.11.1-r0 - Configuration files for mdev and mdevd
+mesa-26.3.1-r0 - Mesa DRI OpenGL library
+mesa-egl-26.3.1-r0 - Mesa libEGL runtime libraries
+mesa-gbm-26.3.1-r0 - Mesa gbm library
+mesa-gl-26.3.1-r0 - Mesa libGL runtime libraries
+mesa-gles-26.3.1-r0 - Mesa libGLESv2 runtime libraries
+mkfontscale-1.2.4-r0 - Scalable font index generator for X
+mkinitfs-3.15.0-r0 - Tool to generate initramfs images for Alpine
+mount-2.42.4-r3 - mount tool from util-linux
+mpdecimal-4.0.1-r0 - complete implementation of the General Decimal Arithmetic Specification
+mtdev-1.1.7-r0 - Multitouch Protocol Translation Library Development Package
+mtools-4.0.50-r0 - collection of utilities to access MS-DOS disks from Unix without mounting them
+musl-1.2.6-r7 - the musl c library (libc) implementation
+musl-utils-1.2.6-r7 - the musl c library (libc) implementation
+ncurses-terminfo-base-6.6_p20261114-r0 - Descriptions of common terminals
+nettle-3.10.2-r0 - Low-level cryptographic library
+partx-2.42.4-r3 - Tell the kernel about disk partition changes from util-linux
+pixman-0.46.4-r0 - Low-level pixel manipulation library
+pkgconf-3.0.11-r0 - development framework configuration tools
+popt-1.19-r4 - commandline option parser
+pyc-3.14.11-r0 - Meta package for pulling in all -pyc packages
+python3-3.14.11-r0 - High-level scripting language
+python3-pyc-3.14.11-r0 - High-level scripting language (install .pyc cache files)
+python3-pycache-pyc0-3.14.11-r0 - High-level scripting language (.pyc pycache files)
+python3-tkinter-3.14.11-r0 - A graphical user interface for the Python programming language
+readline-8.3.3-r1 - GNU readline library
+runuser-2.42.4-r3 - Run a program with substitute user and group ID
+scanelf-1.3.11-r0 - Scan ELF binaries for stuff
+setarch-2.42.4-r3 - setarch tool from util-linux
+setpriv-2.42.4-r3 - Run a program with different Linux privilege settings
+sfdisk-2.42.4-r3 - Partition table manipulator from util-linux
+skalibs-libs-2.16.0.0-r0 - Set of general-purpose C programming libraries for skarnet.org software. (libraries)
+spirv-tools-1.4.357.0-r0 - API and commands for processing SPIR-V modules
+sqlite-libs-3.54.1-r1 - C library that implements an SQL database engine (libraries)
+ssl_client-1.38.0-r9 - External ssl_client for busybox wget
+tcl-8.6.18-r0 - The Tcl scripting language
+tk-8.6.18-r0 - GUI toolkit for the Tcl scripting language
+tzdata-2026f-r0 - Timezone data
+udev-init-scripts-35-r1 - udev startup scripts for openrc
+umount-2.42.4-r3 - umount tool from util-linux
+util-linux-2.42.4-r3 - Random collection of Linux utilities
+util-linux-misc-2.42.4-r3 - Misc binaries for util-linux
+util-macros-1.20.2-r0 - X.Org Autotools macros
+utmps-libs-0.1.3.4-r1 - A secure utmp/wtmp implementation (libraries)
+uuidgen-2.42.4-r3 - UUID generator from util-linux
+wayland-libs-client-1.26.0-r0 - A computer display server protocol (client library)
+wipefs-2.42.4-r3 - Utility to wipe filesystems from device from util-linux
+xauth-1.1.5-r0 - X.Org authorization settings program
+xf86-input-libinput-1.5.0-r0 - X.Org input driver based on libinput
+xf86-video-fbdev-0.5.0-r6 - Video driver for framebuffer device
+xf86-video-vesa-2.6.0-r4 - X.org generic VESA video driver
+xinit-1.4.4-r0 - X.Org initialisation program
+xkbcomp-1.5.0-r0 - XKBD keymap compiler
+xkeyboard-config-2.49-r0 - X keyboard configuration files
+xmodmap-1.0.11-r1 - Utility for modifying keymaps and pointer button mappings in X
+xorg-server-21.1.26-r0 - X.Org X servers
+xorg-server-common-21.1.26-r0 - Xorg server common files
+xorriso-1.5.8-r0 - ISO-9660 and Rock Ridge image manipulation tool
+xrdb-1.2.2-r0 - X server resource database utility
+xz-libs-5.8.5-r0 - Library and CLI tools for XZ and LZMA compressed files (libraries)
+zlib-1.4-r0 - A compression/decompression Library
+zstd-libs-1.6.0-r1 - Zstandard - Fast real-time compression algorithm (libraries)

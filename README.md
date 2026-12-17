@@ -1,6 +1,17 @@
-# OpenWrt Live Installer v0.1.0
+# OpenWrt Live Installer
+
+[![Build ISO](https://github.com/sumce/openwrt-live-installer/actions/workflows/build.yml/badge.svg)](https://github.com/sumce/openwrt-live-installer/actions/workflows/build.yml)
+[Release downloads](https://github.com/sumce/openwrt-live-installer/releases) · [English](README.en.md)
+
+![Graphical installer running inside QEMU with UEFI](docs/screenshots/installer-gui.png)
+
+**独立、开源、非官方的 OpenWrt x86-64 Live 安装器。**
 
 面向 x86-64 PC、软路由及 VMware ESXi 等虚拟机的独立 OpenWrt 安装器。基于 Alpine Linux Live RAM 系统，不修改 OpenWrt 固件。镜像中不包含预装 OpenWrt；联网下载官方固件，或读取本地已有镜像。
+
+## 下载
+
+在 [Releases](https://github.com/sumce/openwrt-live-installer/releases) 下载 ISO、SHA256SUMS 以及软件包来源清单。自动构建在 CI 完成 BIOS/UEFI 启动验证后发布预发行版本。
 
 ## 如何使用
 
@@ -43,3 +54,12 @@ python3 -m unittest discover -s tests -v
 - https://gitlab.alpinelinux.org/alpine/aports
 
 本项目的安装器源码是新编写的独立工具。Alpine、Linux、GRUB、Python、X.Org 等第三方软件保留其许可。各 APK 包源码构建记录见 Alpine aports，ISO 内的 package-manifest.txt 列出使用的软件包版本。下载清单使用官方 HTTPS 与 SHA-256；并未独立验证 OpenWrt 的发布签名。物理机型号、电源管理、显示器、具体网卡和 ESXi 版本仍需实机验证。
+
+
+## 开源许可证与发布
+
+本项目原创安装器代码采用 [MIT](LICENSE) 许可证；ISO 内的第三方软件遵循其各自许可证，详见 [THIRD_PARTY.md](THIRD_PARTY.md)。CI 输出的 APK 软件包版本及来源修订信息随构建发布。
+
+CI 针对 pull request 运行单元测试，main 分支变更运行 ISO 构建和 QEMU BIOS/UEFI 启动检查。当 VERSION 对应的版本尚未发布时，成功的 main 构建会发布新的预发行版，不覆盖已发布资产。
+
+[初始 QEMU 验证记录](TESTS.md)；尚无真实物理机或 ESXi 硬件认证。

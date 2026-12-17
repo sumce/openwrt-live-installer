@@ -1,0 +1,40 @@
+#!/bin/sh
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root
+export LANG=C.UTF-8
+export TERM=linux
+umask 022
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /dev/shm /run /tmp /mnt /root
+mount -t devpts devpts /dev/pts -o mode=0620,gid=5
+mount -t tmpfs tmpfs /dev/shm -o mode=1777
+mount -t tmpfs tmpfs /run
+# Keep temporary data in RAM. Image sizes are checked by the installer.
+mount -t tmpfs tmpfs /tmp -o mode=1777
+mkdir -p /run/udev /run/lock /run/openwrt-installer /tmp/.X11-unix
+chmod 1777 /tmp /tmp/.X11-unix
+ln -sf /proc/mounts /etc/mtab
+ln -sf /proc/self/fd /dev/fd
+ln -sf /proc/self/fd/0 /dev/stdin
+ln -sf /proc/self/fd/1 /dev/stdout
+ln -sf /proc/self/fd/2 /dev/stderr
+hostname openwrt-live-installer
+ip link set lo up
+echo "OpenWrt Live Installer: detecting hardware..."
+# Load common storage, virtual network, video and keyboard modules; udev handles remaining modaliases.
+for m in ahci nvme sd_mod sr_mod usb_storage uas xhci_pci ehci_pci uhci_hcd usbhid hid_generic atkbd virtio_pci virtio_blk virtio_scsi virtio_net vmxnet3 e1000 e1000e igc r8169 tg3 vmwgfx qxl virtio_gpu i915 amdgpu nouveau squashfs iso9660 vfat ext4 ntfs3 exfat; do
+  modprobe "$m" >/dev/null 2>&1 || true
+done
+if command -v udevd >/dev/null; then
+  udevd --daemon
+  udevadm trigger --type=subsystems --action=add
+  udevadm trigger --type=devices --action=add
+  udevadm settle --timeout=20
+else
+  mdev -s
+fi
+# No DHCP, no remote listening services, no disk writes on boot.
+# Launch BusyBox PID 1 for process reaping and alternate console shells.
+exec /sbin/init
