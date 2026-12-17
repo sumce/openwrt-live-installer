@@ -16,7 +16,7 @@ CHUNK=4*MIB
 def command(args, input=None, ok=(0,), timeout=300):
     p=subprocess.run(args,input=input,text=True,capture_output=True,timeout=timeout)
     if p.returncode not in ok:
-        raise RuntimeError(f"{args[0]}: {p.stderr.strip() or p.stdout.strip() or p.returncode}")
+        raise RuntimeError(f"{args[0]} (exit {p.returncode}): {(p.stderr + chr(10) + p.stdout).strip()}")
     return p.stdout
 
 def table(path):
@@ -131,6 +131,10 @@ def expand(prepared,gib,progress=print):
                 dst.truncate(target)
             command(["e2fsck","-f","-p",str(rootfile)],ok=(0,1))
             command(["resize2fs",str(rootfile)])
+            # Real OpenWrt images can require resize-inode metadata correction
+            # after offline growth. Repair only the temporary regular file,
+            # then require a completely clean read-only check.
+            command(["e2fsck","-f","-p",str(rootfile)],ok=(0,1))
             command(["e2fsck","-f","-n",str(rootfile)])
             # Overwrite the old root region faithfully, including any changed-to-zero blocks;
             # only skip zeros in the newly-added (already zero) extent.

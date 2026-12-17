@@ -10,3 +10,10 @@
 - First OpenWrt boot under emulated virtio storage logged a loop WRITE_ZEROES warning, but proceeded to the console. No destructive factory-reset procedure was performed.
 - Final ISO in QEMU UEFI: booted through the EFI DVD boot entry, reached the Live menu and opened the updated Chinese GUI, verified boot-mode detection reported UEFI. Static IPv4 10.0.2.42/24, gateway 10.0.2.2 and DNS 10.0.2.3 were set successfully in the guest.
 - The installed official OpenWrt image's GRUB menu contained both OpenWrt and OpenWrt (failsafe). The actual failsafe reset operation was not run.
+
+## v0.3.0
+- Actual GUI in QEMU: fullscreen 1280×800. CI Xvfb exercises 800×600 and 1280×800, four language selections, preserved network inputs, source navigation and unprepared disk safety.
+- 15 CI tests passed, including real MBR/GPT + Ext4/SquashFS sparse image expansion with sfdisk and e2fsprogs, preservation of partition IDs and Ext4 filesystem size. Network parser handles bare IPv4 with /24, dotted mask, CIDR, and rejects invalid values.
+- Actual OpenWrt 25.12.6 BIOS SquashFS combined image: expanded root partition to 1 GiB, booted independently from the resulting disk in QEMU; reported 1016.1 MiB F2FS writable overlay and read-only SquashFS /rom. No actual factory-reset operation was performed.
+- Sample HTTPS image access tested on the four listed sources for official stable Ext4 UEFI firmware. Results reflect the build environment, not guaranteed speeds or snapshot availability.
+- v0.3.1: actual official stable 25.12.6 and snapshot Ext4 UEFI combined images fetched and checked against official SHA-256, then expanded to 1 GiB. Real images required a post-resize e2fsck preen pass for resize-inode metadata. Clean read-only e2fsck and GPT layout/UUID checks passed for both. No physical disk was modified.

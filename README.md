@@ -3,7 +3,7 @@
 [![Build ISO](https://github.com/sumce/openwrt-live-installer/actions/workflows/build.yml/badge.svg)](https://github.com/sumce/openwrt-live-installer/actions/workflows/build.yml)
 [Release downloads](https://github.com/sumce/openwrt-live-installer/releases) · [English](README.en.md)
 
-![Graphical installer running inside QEMU with UEFI](docs/screenshots/installer-gui.png)
+![Fullscreen graphical installer running inside QEMU](docs/screenshots/installer-gui.png)
 
 **独立、开源、非官方的 OpenWrt x86-64 Live 安装器。**
 
