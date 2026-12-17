@@ -59,9 +59,9 @@ Physical devices and ESXi remain to be certified.
 Original installer code: [MIT](LICENSE). Distribution software in the Live
 image retains its upstream license; see [THIRD_PARTY.md](THIRD_PARTY.md).
 
-## v0.3.0 installer experience
+## v0.3.2 installer experience
 
 - Fullscreen, scrollable wizard; Simplified Chinese, English, Japanese, Korean. Original system diagnostics may remain in English.
 - Bare IPv4 defaults to /24; CIDR, separate prefix or dotted netmask and HTTPS connectivity check.
 - Official, CDN, USTC and NJU firmware download sources; sample speed check, progress, cancellation. Official HTTPS SHA-256 remains the verification authority. Mirrors can lag or omit snapshots.
-- Verified official Ext4 and SquashFS combined release/snapshot images can retain their original root partition or request 1–16 GiB. The boot partition and IDs remain unchanged. Ext4 filesystem grows offline; SquashFS overlay initialization is handled by OpenWrt on first boot. The expanded sparse image is verified before writing; large sizes take longer. Local restore retains its original layout. No shrink or arbitrary partition editor.
+- Verified official **Ext4** combined release/snapshot images support original size, custom integer GiB or all available disk space. Limits follow target geometry, MBR/GPT and Ext4 features, not an arbitrary 16 GiB cap. The raw official image is written and readback-verified first; generated partition-table metadata is applied and verified under the exclusive target handle, then the unmounted Ext4 filesystem is grown and checked in place. Boot partition, start sectors and IDs remain unchanged. SquashFS recovery-capable images and all local restoration retain the original partition layout and expose no expansion option.

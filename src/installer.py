@@ -221,8 +221,8 @@ def tree(item):
         yield from tree(child)
 
 def disk_inventory():
-    fields="PATH,KNAME,TYPE,SIZE,MODEL,SERIAL,TRAN,RM,RO,MOUNTPOINTS,FSTYPE,LABEL,MAJ:MIN"
-    return json.loads(run(["lsblk","-J","-b","-p","-o",fields]))["blockdevices"]
+    fields="PATH,KNAME,TYPE,SIZE,MODEL,SERIAL,TRAN,RM,RO,MOUNTPOINTS,FSTYPE,LABEL,MAJ:MIN,LOG-SEC"
+    return json.loads(run(["lsblk","-J","-b","-p","--tree","-o",fields]))["blockdevices"]
 
 def mounted(item):
     return any(x for x in item.get("mountpoints") or [] if x)
@@ -254,7 +254,7 @@ def eligible_disks():
     return [d for d in disk_list() if not d["reason"]]
 
 def identity(d):
-    return tuple(d.get(x) for x in ("path","maj:min","size","model","serial","tran"))
+    return tuple(d.get(x) for x in ("path","maj:min","size","model","serial","tran","log-sec"))
 
 def describe(d):
     return f"{d['path']}  {int(d['size'])/1024**3:.2f} GiB  {d.get('model') or ''} {d.get('serial') or ''}".strip()
@@ -380,17 +380,24 @@ def install_with_capacity(prepared,disk,confirmation,progress=print,root_gib=Non
     if not root_gib:
         return install(prepared,disk,confirmation,progress)
     import capacity
-    if capacity.expanded_size(prepared,root_gib)>int(disk["size"]):
-        raise ValueError("Selected root size exceeds target capacity")
+    if not (prepared.get("official") and prepared.get("verified") and prepared.get("filesystem")=="Ext4"):
+        raise ValueError("Recovery and local restore must preserve the original partition layout")
     if not any(identity(d)==identity(disk) for d in eligible_disks()):
         raise RuntimeError("Disk disappeared, changed, or became unsafe")
-    expanded=capacity.expand(prepared,root_gib,progress)
+    if int(run(["blockdev","--getss",disk["path"]]))!=512:
+        raise ValueError("Expansion requires the official 512-byte logical sector layout")
+    plan=capacity.make_plan(prepared,int(disk["size"]),root_gib,progress)
+    # Only the original image bytes are written and read back. Partition table
+    # metadata is then applied and verified under the same exclusive disk handle.
+    install(prepared,disk,confirmation,progress,plan=plan)
     try:
-        return install(expanded,disk,confirmation,progress)
-    finally:
-        cleanup(expanded)
+        capacity.finish_on_disk(disk,plan,progress)
+    except Exception as e:
+        raise RuntimeError("Original image was written and verified; filesystem expansion did not complete. "
+                           "Do not assume the requested capacity is usable. "+str(e)) from e
+    progress("Installation complete. Remove installer media and reboot.")
 
-def install(prepared,disk,confirmation,progress=print):
+def install(prepared,disk,confirmation,progress=print,plan=None):
     if confirmation != f"ERASE {disk['path']}":
         raise ValueError("Exact confirmation text required")
     current=next((d for d in eligible_disks() if identity(d)==identity(disk)),None)
@@ -439,7 +446,11 @@ def install(prepared,disk,confirmation,progress=print):
         if digest.hexdigest()!=prepared["digest"]:
             raise RuntimeError("Disk readback SHA-256 mismatch!")
         os.fsync(fd)
-        progress("Installation complete. Remove installer media and reboot.")
+        if plan:
+            if plan["disk_size"]!=int(current["size"]): raise RuntimeError("Capacity plan disk size changed")
+            import capacity
+            capacity.apply_plan(fd,plan,progress)
+        else: progress("Installation complete. Remove installer media and reboot.")
     finally:
         os.close(fd)
 
@@ -484,10 +495,10 @@ def cli():
                     print(f"Prepared: {prepared['name']} ({prepared['size']/1024**2:.1f} MiB)")
                     disk=choose(eligible_disks(),"Target disk (ALL DATA WILL BE LOST)",describe)
                     root_gib=None
-                    if prepared.get("official"):
-                        root_gib=input("Root partition GiB (1-16; blank keeps original): ").strip() or None
-                        if root_gib and prepared.get("filesystem")=="SquashFS":
-                            print("SquashFS stays read-only; writable overlay initializes on first boot.")
+                    if prepared.get("official") and prepared.get("filesystem")=="Ext4":
+                        root_gib=input("Root partition size in GiB, all for all available space, or blank for original: ").strip() or None
+                    elif prepared.get("filesystem")=="SquashFS":
+                        print("Recovery-capable SquashFS preserves the original partition layout.")
                     print("WARNING: The entire target disk will be overwritten. Back up data first.")
                     install_with_capacity(prepared,disk,input(f"Type ERASE {disk['path']} exactly: "),root_gib=root_gib)
                 finally: cleanup(prepared)

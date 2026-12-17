@@ -40,5 +40,10 @@ class DesktopTest(unittest.TestCase):
                 ui.set_page("disk")
             root.update()
             self.assertTrue(any(state=="disabled" for _,state in ui.controls))
+            # Recovery-capable and local images must never show resize controls.
+            for filesystem,official in (("SquashFS",True),("Ext4",False),("Ext4",True)):
+                ui.prepared={"name":"test.img","size":123,"filesystem":filesystem,"official":official,"verified":True}
+                ui.render(); root.update()
+                self.assertEqual(ui.capacity_entry is not None,filesystem=="Ext4" and official)
         finally:
             root.destroy()

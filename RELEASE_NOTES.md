@@ -1,10 +1,9 @@
-## OpenWrt Live Installer v0.3.1 (Preview)
+## OpenWrt Live Installer v0.3.2 (Preview)
 
-- Fullscreen, scrollable GUI wizard with Simplified Chinese, English, Japanese and Korean.
-- IPv4 address without CIDR now defaults to /24; configurable subnet prefix/dotted mask. Network connectivity test.
-- Official, official CDN, USTC and NJU image download sources, sample speed test and selection. Download progress and cancellation. Official HTTPS SHA-256 verification remains mandatory for official firmware.
-- Optional 1–16 GiB root partition size for verified official x86-64 Ext4/SquashFS release and snapshot combined images. Ext4 filesystem is grown offline; SquashFS remains read-only and OpenWrt initializes overlay on first boot. No target disk changes until the expanded temporary image has been prepared and verified.
-- Ext4 expansion performs a post-resize repair and clean read-only filesystem check (fix for real OpenWrt resize-inode metadata). Supersedes v0.3.0.
-- Both editions retain offline restoration, explicit whole-disk erasure confirmation, protected disk checks and complete written-byte verification. Local restoration preserves its layout.
+- Ext4 official release/snapshot installation now supports original capacity, custom integer GiB, or all available disk space. No arbitrary 16 GiB limit.
+- Writes and readback-verifies the original official firmware, applies a separately generated and verified partition table under the exclusive target disk handle, then grows the unmounted Ext4 filesystem using e2fsck/resize2fs and a final clean verification.
+- Boot partition, starting sectors, partition IDs and filesystem UUID are preserved. Actual limits follow the disk's logical sector size, partition-table format and Ext4 features. Legacy MBR cannot address all of a disk larger than 2 TiB; choose UEFI/GPT.
+- Recovery-capable SquashFS and all local image restores deliberately preserve the source partition layout and do not expose a resize option.
+- Retains fullscreen multilingual GUI, IPv4/netmask setup, official/CDN/USTC/NJU mirrors, download speed/progress and cancellation, CLI edition, and BIOS/UEFI boot support.
 
-**Important:** Secure Boot must be disabled. Backup target data. Mirrors may lag or lack snapshots; use an official source if a checksum differs. Expansion increases write/readback time. ESXi and physical hardware still require real-world validation. This is a preview, not hardware certification.
+**Important:** Secure Boot must be disabled. Installation erases the selected disk's existing layout/data; it is not a secure data erasure utility. Back up important data. If filesystem expansion fails after the base image has been written, the installer stops and reports the error rather than declaring success. Physical ESXi/hardware still require validation.

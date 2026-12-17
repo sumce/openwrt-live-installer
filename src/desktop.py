@@ -36,7 +36,7 @@ class Desktop:
         self.vars={k:tk.StringVar(root,value=v) for k,v in {
             "iface":"","method":"dhcp","address":"","prefix":"24","gateway":"",
             "dns":"1.1.1.1, 8.8.8.8","version":"","image":"","mirror":"Official",
-            "partition":"","path":"","sha":"","disk":"","capacity":""}.items()}
+            "partition":"","path":"","sha":"","disk":"","capacity":"","capacity_mode":"default"}.items()}
         self.status=tk.StringVar(root)
         self.style=ttk.Style(root)
         self.style.theme_use("clam")
@@ -135,7 +135,7 @@ class Desktop:
         self.render()
     def render(self):
         for child in self.root.winfo_children(): child.destroy()
-        self.controls=[]; self.manual_controls=[]
+        self.controls=[]; self.manual_controls=[]; self.capacity_entry=None
         self.configure_style()
         self.width=self.root.winfo_screenwidth()
         narrow=self.width<900
@@ -202,6 +202,8 @@ class Desktop:
             w.configure(state="disabled" if self.active else state)
         if not self.active and self.v("method").get()!="manual":
             for w in self.manual_controls: w.configure(state="disabled")
+        if self.capacity_entry is not None:
+            self.capacity_entry.configure(state="normal" if not self.active and self.v("capacity_mode").get()=="custom" else "disabled")
         self.cancel_button.configure(state="normal" if self.active and self.cancellable else "disabled")
 
     def task(self,fn,done=None,cancellable=False):
@@ -297,6 +299,7 @@ class Desktop:
         if self.prepared:
             i.cleanup(self.prepared); self.prepared=None
             self.v("capacity").set("")
+            self.v("capacity_mode").set("default")
             self.v("disk").set("")
     def change_source_mode(self,mode):
         if self.source_mode!=mode: self.invalidate_prepared(); self.source_mode=mode
@@ -403,10 +406,14 @@ class Desktop:
         ttk.Label(p,text=self.t("disk_scan"),style="Section.TLabel").grid(row=5,column=0,columnspan=2,sticky="w")
         text="\n".join(i.describe(d)+" · "+(self.t("protected")+": "+d["reason"] if d["reason"] else self.t("eligible")) for d in self.disks) or self.t("no_disks")
         ttk.Label(p,text=text,style="Muted.TLabel",wraplength=self.wrap,justify="left").grid(row=6,column=0,columnspan=2,sticky="ew",pady=8)
-        if self.prepared and self.prepared.get("official"):
-            self.field(p,"capacity",self.entry(p,"capacity"),7)
-            self.label(p,"capacity_hint",8)
-            if self.prepared.get("filesystem")=="SquashFS": self.label(p,"sq_hint",9)
+        if self.prepared and self.prepared.get("official") and self.prepared.get("filesystem")=="Ext4":
+            options=ttk.Frame(p)
+            for key,mode in (("original","default"),("custom_size","custom"),("fill_disk","all")):
+                self.register(ttk.Radiobutton(options,text=self.t(key),variable=self.v("capacity_mode"),value=mode,command=self.sync_controls)).pack(anchor="w")
+            self.field(p,"capacity",options,7)
+            self.capacity_entry=self.entry(p,"capacity")
+            self.field(p,"custom_gib",self.capacity_entry,8)
+            self.label(p,"capacity_hint",9)
         else: self.label(p,"capacity_local",8)
         ttk.Separator(p).grid(row=10,column=0,columnspan=2,sticky="ew",pady=8)
         self.label(p,"erase_warn",11,style="Alert.TLabel")
@@ -428,12 +435,17 @@ class Desktop:
         if idx<0: return self.warning("select_disk")
         d=self.available[idx]
         prepared=self.prepared
-        root_gib=self.v("capacity").get().strip() or None
-        if root_gib and not prepared.get("official"): raise ValueError(self.t("capacity_local"))
-        size=capacity.expanded_size(prepared,root_gib) if root_gib else prepared["size"]
-        if int(d["size"])<size: return self.warning("disk_small")
+        mode=self.v("capacity_mode").get()
+        root_gib=None
+        extra=""
+        if prepared.get("official") and prepared.get("filesystem")=="Ext4" and mode!="default":
+            root_gib="all" if mode=="all" else self.v("capacity").get().strip()
+            if not root_gib: raise ValueError(self.t("custom_gib"))
+            _,_,_,sectors,_=capacity.root_geometry(prepared,int(d["size"]),root_gib)
+            extra=f"\n{self.t('capacity')}: {sectors*512/1024**3:.2f} GiB"
+        if int(d["size"])<prepared["size"]: return self.warning("disk_small")
         token=f"ERASE {d['path']}"
-        typed=simpledialog.askstring(self.t("confirm"),i.describe(d)+"\n\n"+self.t("erase_warn")+"\n\n"+self.t("type_token")+"\n"+token,parent=self.root)
+        typed=simpledialog.askstring(self.t("confirm"),i.describe(d)+extra+"\n\n"+self.t("erase_warn")+"\n\n"+self.t("type_token")+"\n"+token,parent=self.root)
         if typed!=token: return
         def done(_):
             self.completed=True; self.page="finish"; self.status_text("complete")

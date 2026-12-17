@@ -17,3 +17,10 @@
 - Actual OpenWrt 25.12.6 BIOS SquashFS combined image: expanded root partition to 1 GiB, booted independently from the resulting disk in QEMU; reported 1016.1 MiB F2FS writable overlay and read-only SquashFS /rom. No actual factory-reset operation was performed.
 - Sample HTTPS image access tested on the four listed sources for official stable Ext4 UEFI firmware. Results reflect the build environment, not guaranteed speeds or snapshot availability.
 - v0.3.1: actual official stable 25.12.6 and snapshot Ext4 UEFI combined images fetched and checked against official SHA-256, then expanded to 1 GiB. Real images required a post-resize e2fsck preen pass for resize-inode metadata. Clean read-only e2fsck and GPT layout/UUID checks passed for both. No physical disk was modified.
+
+## v0.3.2
+- Restores (SquashFS and local IMG) reject any custom root size in both UI and backend. Ext4 offers default, custom integer GiB and all available space.
+- 128 GiB MBR and GPT sparse test-disk planning/application checked without writing or hashing the full disk. Real stable Ext4 UEFI image plans for 128 GiB, 512 GiB and 4 TiB generated valid GPT table metadata (34,304 bytes each); only the 128 GiB case has end-to-end disk/boot coverage.
+- Actual 128 GiB QEMU virtio disk: downloaded official stable 25.12.6 Ext4 EFI image SHA matched official catalog, original image wrote and readback-verified, generated GPT metadata applied and readback-verified, partition 2 grew to 137,420,865,536 bytes, and in-place e2fsck/resize2fs/final read-only check passed. The source and test virtual drive were isolated from all host disks.
+- Fixed lsblk inventory to explicitly request the partition tree; a real read-only mounted target child caused its entire parent disk to be protected from selection.
+- The resulting 128 GiB disk successfully booted OpenWrt 25.12.6 directly under UEFI; df reported 126.3G Ext4 root capacity, mounted read/write. GRUB emitted a non-blocking `can't find command search` message during boot; kernel and OpenWrt reached the root console. Real ESXi remains untested for v0.3.2.

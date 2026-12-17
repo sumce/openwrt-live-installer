@@ -70,8 +70,11 @@ protected|Protected|受保护|保護対象|보호됨
 no_disks|No disks detected.|未检测到磁盘。|ディスクが検出されませんでした。|디스크가 감지되지 않았습니다.
 capacity|Root partition size (GiB)|根分区容量（GiB）|ルートパーティション容量 (GiB)|루트 파티션 용량(GiB)
 original|Keep image default|保持镜像默认|イメージの既定値|이미지 기본값 유지
-capacity_hint|Leave blank for default, or enter 1–16 GiB for verified official images. Boot partition stays unchanged; expanded images take longer to write and verify.|留空保持默认；官方校验镜像可填写 1–16 GiB。引导分区不变；扩容会增加写入和校验时间。|空欄は既定値。公式の検証済みイメージは 1–16 GiB を指定できます。起動領域は変更せず、処理時間は長くなります。|비워 두면 기본값. 공식 검증 이미지에 1–16 GiB를 지정할 수 있습니다. 부팅 파티션은 유지되며 처리 시간이 늘어납니다.
-capacity_local|Local restoration preserves the original layout.|本地恢复保留原始分区布局。|ローカル復元は元のレイアウトを保持します。|로컬 복원은 기존 레이아웃을 유지합니다.
+custom_size|Custom capacity|自定义容量|容量を指定|사용자 지정 용량
+fill_disk|Use all available space|使用全部可用空间|利用可能な全領域|사용 가능한 전체 공간
+custom_gib|Custom root size (GiB)|自定义根分区（GiB）|指定容量 (GiB)|사용자 지정 루트 크기 (GiB)
+capacity_hint|Root capacity is limited only by target geometry and Ext4 format. The boot partition is unchanged.|容量由目标磁盘、分区表和 Ext4 格式决定，引导分区保持不变。|容量はディスクとパーティション形式、Ext4 によって決まります。起動領域は変更しません。|용량은 디스크, 파티션 형식 및 Ext4에 따라 결정됩니다. 부팅 영역은 유지됩니다.
+capacity_local|SquashFS recovery and local restore preserve the original layout.|SquashFS 恢复型镜像和本地还原保留原始分区布局。|SquashFS とローカル復元は元のレイアウトを保持します。|SquashFS 및 로컬 복원은 기존 레이아웃을 유지합니다.
 sq_hint|SquashFS stays read-only. OpenWrt initializes the writable overlay on first boot.|SquashFS 仍为只读，OpenWrt 首次启动时初始化可写 overlay。|SquashFS は読み取り専用のままです。初回起動時に overlay を初期化します。|SquashFS는 읽기 전용이며 첫 부팅에서 쓰기 가능한 overlay를 초기화합니다.
 erase_warn|All data on the selected disk will be lost. Mounted, USB, read-only and active disks are protected.|所选磁盘的全部数据都会丢失。已挂载、USB、只读及使用中的磁盘受保护。|対象ディスクの全データが失われます。使用中、USB、読み取り専用ディスクは保護されます。|선택 디스크의 모든 데이터가 삭제됩니다. 마운트, USB, 읽기 전용 및 사용 중인 디스크는 보호됩니다.
 select_disk|Select a target disk explicitly.|请明确选择目标磁盘。|対象ディスクを選択してください。|대상 디스크를 선택하세요.
