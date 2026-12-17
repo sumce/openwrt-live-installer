@@ -7,7 +7,7 @@ RAM live environment. Both editions boot on legacy BIOS and 64-bit UEFI.
 
 | Edition | ISO asset | Interface |
 | --- | --- | --- |
-| GUI | `OpenWrt-Live-Installer-GUI-x86_64.iso` | Chinese GUI and English terminal |
+| GUI | `OpenWrt-Live-Installer-GUI-x86_64.iso` | Multilingual fullscreen GUI and English terminal |
 | CLI | `OpenWrt-Live-Installer-CLI-x86_64.iso` | English terminal only; no X.Org, Tk or graphical font stack |
 
 Both use the shared installer backend and retain the full Linux kernel module
@@ -58,3 +58,10 @@ Physical devices and ESXi remain to be certified.
 ## License
 Original installer code: [MIT](LICENSE). Distribution software in the Live
 image retains its upstream license; see [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## v0.3.0 installer experience
+
+- Fullscreen, scrollable wizard; Simplified Chinese, English, Japanese, Korean. Original system diagnostics may remain in English.
+- Bare IPv4 defaults to /24; CIDR, separate prefix or dotted netmask and HTTPS connectivity check.
+- Official, CDN, USTC and NJU firmware download sources; sample speed check, progress, cancellation. Official HTTPS SHA-256 remains the verification authority. Mirrors can lag or omit snapshots.
+- Verified official Ext4 and SquashFS combined release/snapshot images can retain their original root partition or request 1–16 GiB. The boot partition and IDs remain unchanged. Ext4 filesystem grows offline; SquashFS overlay initialization is handled by OpenWrt on first boot. The expanded sparse image is verified before writing; large sizes take longer. Local restore retains its original layout. No shrink or arbitrary partition editor.

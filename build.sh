@@ -16,7 +16,7 @@ ISO="OpenWrt-Live-Installer-$EDITION-x86_64.iso"
 DIR="${BUILD_DIR:-$PWD/build/$PROFILE}"
 R="$DIR/rootfs"
 # Both editions share the same hardware and installer backend.
-COMMON=(linux-lts linux-firmware-none linux-firmware-realtek linux-firmware-intel python3 eudev grub grub-bios grub-efi xorriso mtools iproute2 util-linux lsblk blkid kmod)
+COMMON=(linux-lts linux-firmware-none linux-firmware-realtek linux-firmware-intel python3 eudev grub grub-bios grub-efi xorriso mtools iproute2 util-linux lsblk blkid kmod e2fsprogs e2fsprogs-extra)
 GUI=(python3-tkinter xorg-server xf86-video-vesa xf86-video-fbdev xf86-input-libinput xinit font-dejavu font-noto-cjk)
 mkdir -p "$DIR"
 if [ "$(id -u)" -eq 0 ]; then
@@ -59,7 +59,12 @@ rm -rf "$R/tmp/isofiles" "$R/tmp/$ISO"
 mkdir -p "$R/opt/openwrt-installer" "$R/root" "$R/tmp/isofiles/boot/grub" "$R/dev" "$R/run" "$R/proc" "$R/sys"
 cp src/init "$R/init"
 printf '%s\n' "$PROFILE" > "$R/opt/openwrt-installer/profile"
-cp src/{installer.py,menu.sh,udhcpc.sh,selftest.py} "$R/opt/openwrt-installer/"
+cp src/{installer.py,capacity.py,menu.sh,udhcpc.sh,selftest.py} "$R/opt/openwrt-installer/"
+if [ "$PROFILE" = gui ]; then
+  cp src/{desktop.py,gui_strings.py} "$R/opt/openwrt-installer/"
+else
+  rm -f "$R/opt/openwrt-installer/"{desktop.py,gui_strings.py}
+fi
 chmod 755 "$R/init" "$R/opt/openwrt-installer/"*
 cat > "$R/etc/inittab" <<'EOF'
 tty1::respawn:/opt/openwrt-installer/menu.sh

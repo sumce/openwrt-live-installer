@@ -9,6 +9,11 @@ import installer
 
 def main():
     profile = installer.edition()
+    for command in ("sfdisk","e2fsck","resize2fs"):
+        if not shutil.which(command):
+            raise RuntimeError("Missing disk expansion tool: "+command)
+    if str(installer.parse_ipv4("172.22.2.23"))!="172.22.2.23/24":
+        raise RuntimeError("Bare IPv4 address was not normalized")
     tk = importlib.util.find_spec("_tkinter") is not None
     tkinter_wrapper = importlib.util.find_spec("tkinter") is not None
     xorg = shutil.which("Xorg") is not None
@@ -17,7 +22,11 @@ def main():
         if not all((tk,tkinter_wrapper,xorg,xinit)):
             raise RuntimeError("GUI edition is missing Tk or X.Org")
         import tkinter
+        import desktop
+        from gui_strings import LANGUAGES,tr
         tkinter.Tcl()
+        if len(LANGUAGES)<3 or not all(tr(lang,"network") for lang in LANGUAGES):
+            raise RuntimeError("GUI translations missing")
         if not Path("/usr/share/fonts/noto/NotoSansCJK-Regular.ttc").is_file():
             raise RuntimeError("GUI edition is missing the Chinese sans-serif font")
     else:

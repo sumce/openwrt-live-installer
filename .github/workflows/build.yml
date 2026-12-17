@@ -23,9 +23,14 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-tk xvfb xauth fdisk e2fsprogs
       - name: Test installer and editions
         run: |
-          python3 -m unittest discover -s tests -v
+          xvfb-run -a -s "-screen 0 800x600x24" /usr/bin/python3 -m unittest discover -s tests -v
+          xvfb-run -a -s "-screen 0 1280x800x24" /usr/bin/python3 -m unittest discover -s tests -p test_desktop_gui.py -v
           python3 -m py_compile src/*.py mkinitramfs.py scripts/*.py
           bash -n build.sh
           for f in src/init src/menu.sh src/udhcpc.sh; do sh -n "$f"; done
