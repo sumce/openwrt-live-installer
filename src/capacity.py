@@ -1,4 +1,5 @@
 """Plan and verify partition growth, then resize only the installed Ext4 target."""
+import errno
 import fcntl
 import json
 import os
@@ -8,11 +9,14 @@ import struct
 import subprocess
 import tempfile
 import stat
+import time
 import zlib
 
 MIB=1024**2
 GIB=1024**3
 CHUNK=4*MIB
+BLKRRPART=0x125f  # Linux x86-64, _IO(0x12, 95) in linux/fs.h
+RESCAN_RETRIES=10
 
 def command(args, input=None, ok=(0,), timeout=300):
     p=subprocess.run(args,input=input,text=True,capture_output=True,timeout=timeout)
@@ -193,6 +197,9 @@ def apply_plan(fd,plan,progress=print):
         if os.pread(fd,len(data),offset)!=data:
             raise RuntimeError("Partition-table readback mismatch")
 
+class PartitionNotReady(RuntimeError):
+    """The kernel still has the old partition map, or partition 2 is absent."""
+
 def confirmed_partition(disk,plan):
     """Find partition 2 on the exact confirmed disk and verify kernel geometry and device identity."""
     import installer as i
@@ -206,7 +213,7 @@ def confirmed_partition(disk,plan):
         if (sys/"partition").read_text().strip()!="2": continue
         if sys.resolve().parent.name!=parent: raise RuntimeError("Root partition parent identity differs")
         if int((sys/"start").read_text())!=plan["start"] or int((sys/"size").read_text())!=plan["sectors"]:
-            raise RuntimeError("Kernel root partition geometry differs from verified plan")
+            raise PartitionNotReady("Kernel root partition geometry differs from verified plan")
         path=child["path"]
         meta=os.stat(path,follow_symlinks=False)
         if not stat.S_ISBLK(meta.st_mode) or f"{os.major(meta.st_rdev)}:{os.minor(meta.st_rdev)}"!=child["maj:min"]:
@@ -215,7 +222,41 @@ def confirmed_partition(disk,plan):
         _,_,_,uuid=ext4_size(path)
         if uuid!=plan["uuid"]: raise RuntimeError("Root filesystem UUID changed")
         return path
-    raise RuntimeError("Expanded root partition is not visible to the kernel")
+    raise PartitionNotReady("Expanded root partition is not visible to the kernel")
+
+def refresh_partitions(fd,disk,plan,progress):
+    """Wait for probes before rescanning. Never retry identity or safety failures."""
+    from installer import Progress, run
+    def settle_and_check():
+        run(["udevadm","settle","--timeout=20"],timeout=25)
+        confirmed_partition(disk,plan)
+
+    for attempt in range(RESCAN_RETRIES+1):
+        try:
+            # Closing the writer can already have triggered a kernel rescan.
+            settle_and_check()
+            return
+        except PartitionNotReady:
+            pass
+        try:
+            # Use the checked descriptor and errno, independent of blockdev's locale.
+            fcntl.ioctl(fd,BLKRRPART)
+            break
+        except OSError as exc:
+            if exc.errno!=errno.EBUSY: raise
+            if attempt==RESCAN_RETRIES:
+                raise RuntimeError(f"{disk['path']}: partition table still busy after {attempt} retries (BLKRRPART)") from exc
+            progress(Progress(f"Waiting for partition scan ({attempt+1}/{RESCAN_RETRIES})","Expanding"))
+            time.sleep(1)
+
+    # Device discovery can lag a successful ioctl. Do not start another scan.
+    for attempt in range(RESCAN_RETRIES+1):
+        try:
+            settle_and_check()
+            return
+        except PartitionNotReady:
+            if attempt==RESCAN_RETRIES: raise
+            time.sleep(1)
 
 def finish_on_disk(disk,plan,progress=print):
     """The original image was verified before geometry changed. Grow the unmounted Ext4 filesystem."""
@@ -223,8 +264,6 @@ def finish_on_disk(disk,plan,progress=print):
     from installer import Progress
     if not any(i.identity(d)==i.identity(disk) for d in i.eligible_disks()):
         raise RuntimeError("Target disk became unsafe after writing")
-    i.run(["blockdev","--rereadpt",disk["path"]],timeout=30)
-    i.run(["udevadm","settle","--timeout=20"],timeout=25)
     # Advisory whole-disk lock coordinates concurrent tools; parent is not held
     # O_EXCL here because fsck/resize2fs require their own partition handles.
     fd=os.open(disk["path"],os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW)
@@ -232,6 +271,8 @@ def finish_on_disk(disk,plan,progress=print):
         meta=os.fstat(fd)
         if not stat.S_ISBLK(meta.st_mode) or f"{os.major(meta.st_rdev)}:{os.minor(meta.st_rdev)}"!=disk["maj:min"]:
             raise RuntimeError("Target disk identity changed before filesystem expansion")
+        # Do not hold flock while waiting for udev to finish probing the disk.
+        refresh_partitions(fd,disk,plan,progress)
         fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         progress(Progress("Checking target Ext4 filesystem","Checking"))
         command(["e2fsck","-f","-p",confirmed_partition(disk,plan)],ok=(0,1),timeout=1800)
