@@ -39,3 +39,16 @@ source-image invariance, unchanged bytes outside the boot partition, handling
 of an existing archive, input validation, and the unchanged no-config path.
 GUI widget tests are included in CI; physical hardware and ESXi have not
 been independently certified.
+
+### v0.3.4 Ext4 partition refresh
+
+Eight regression tests exercise the shared GUI and CLI expansion path with
+simulated kernel and udev responses. They cover an already current map,
+a busy rescan followed by automatic discovery, a successful retry with
+delayed discovery, persistent contention, persistent stale geometry, an
+unsafe target, a non-busy I/O error and a udev timeout. The successful
+retry test checks the order of the offline filesystem checks and resize
+on a simulated 16 GiB disk. These tests do not write to host disks.
+
+The BIOS and UEFI boot checks use QEMU without an attached target disk.
+The fix has not been verified on an ESXi host.
